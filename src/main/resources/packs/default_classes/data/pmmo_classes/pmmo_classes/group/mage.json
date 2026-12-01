@@ -1,0 +1,32 @@
+{
+  "insignias": [
+    {
+      "name": "pmmo_classes.insignia.iron.mage",
+      "level": 1,
+      "color": "purple",
+      "rank": "iron",
+      "experience_cost": 20
+    },
+    {
+      "name": "pmmo_classes.insignia.gold.mage",
+      "level": 2,
+      "color": "purple",
+      "rank": "gold",
+      "experience_cost": 25
+    },
+    {
+      "name": "pmmo_classes.insignia.emerald.mage",
+      "level": 3,
+      "color": "purple",
+      "rank": "emerald",
+      "experience_cost": 30
+    },
+    {
+      "name": "pmmo_classes.insignia.diamond.mage",
+      "level": 4,
+      "color": "purple",
+      "rank": "diamond",
+      "experience_cost": 40
+    }
+  ]
+}

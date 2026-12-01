@@ -26,7 +26,7 @@ public class ServerConfig {
         BUILDER.comment("The level you must reach in your first primary class before you can take a second primary class.");
         BUILDER.comment("If this is set to three then once you reach level three in your first primary class you can learn a second class.");
         BUILDER.comment("This is only active if the number of classes allowed is two.");
-        SECOND_CLASS_LEVEL_REQ = BUILDER.worldRestart().defineInRange("secondClassLevelReq", 3, 1, 4);
+        SECOND_CLASS_LEVEL_REQ = BUILDER.worldRestart().defineInRange("secondClassLevelReq", 3, 1, Integer.MAX_VALUE);
         BUILDER.pop();
 
         BUILDER.push("Sub Classes");
@@ -34,7 +34,7 @@ public class ServerConfig {
         BUILDER.comment("The level you must reach in a primary class before you can take a subclass for that class.");
         BUILDER.comment("If this is set to two then once you reach level two in a primary class you can learn a subclass.");
 
-        SUB_CLASS_LEVEL_REQ = BUILDER.worldRestart().defineInRange("subClassLevelReq", 2, 1, 4);
+        SUB_CLASS_LEVEL_REQ = BUILDER.worldRestart().defineInRange("subClassLevelReq", 2, 1, Integer.MAX_VALUE);
 
         BUILDER.pop();
 
@@ -47,7 +47,7 @@ public class ServerConfig {
 
         BUILDER.comment("The level the two primary classes must be before the ascended class is granted.");
         BUILDER.comment("If this is set to 4 then when both of your primary classes reach level 4 you will be granted the ascended class.");
-        ASCENDED_CLASS_LEVEL_REQ = BUILDER.worldRestart().defineInRange("ascendedClassLevelReq", 4, 1, 4);
+        ASCENDED_CLASS_LEVEL_REQ = BUILDER.worldRestart().defineInRange("ascendedClassLevelReq", 4, 1, Integer.MAX_VALUE);
 
         BUILDER.pop();
 

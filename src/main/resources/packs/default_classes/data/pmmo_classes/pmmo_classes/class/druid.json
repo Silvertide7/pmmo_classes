@@ -1,0 +1,14 @@
+{
+  "group": "pmmo_classes:priest",
+  "icon": "pmmo_classes:textures/classes/druid.png",
+  "level_icons": {
+    "2": "pmmo_classes:textures/classes/druid_2.png",
+    "3": "pmmo_classes:textures/classes/druid_3.png",
+    "4": "pmmo_classes:textures/classes/druid_4.png"
+  },
+  "subclass_insignia": {
+    "name": "pmmo_classes.insignia.plain.druid",
+    "color": "green",
+    "experience_cost": 30
+  }
+}

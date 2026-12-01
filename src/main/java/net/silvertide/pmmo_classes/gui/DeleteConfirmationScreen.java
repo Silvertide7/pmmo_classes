@@ -10,57 +10,89 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.silvertide.pmmo_classes.PMMOClasses;
 import net.silvertide.pmmo_classes.data.PrimaryClassSkill;
 import net.silvertide.pmmo_classes.network.server_packets.SB_RemoveClassSkill;
-import net.silvertide.pmmo_classes.utils.GUIUtil;
+import org.jetbrains.annotations.NotNull;
 
+/**
+ * Asks the player to confirm giving up a class. It is layered on top of the manage classes screen.
+ */
 @OnlyIn(Dist.CLIENT)
 public class DeleteConfirmationScreen extends Screen {
+    private static final ResourceLocation TEXTURE = PMMOClasses.id("textures/gui/gui_delete_class_confirmation.png");
     private static final float TEXT_SCALE = 0.85F;
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(PMMOClasses.MOD_ID, "textures/gui/gui_delete_class_confirmation.png");
-//    private static final ResourceLocation CLASS_ICON_TEXTURE = ResourceLocation.fromNamespaceAndPath(PMMOClasses.MOD_ID, "textures/gui/class_icons.png");
+    private static final int WHITE = 0xFFFFFF;
+    // Lifts this screen above the manage classes screen it is layered over.
+    private static final float DEPTH_ABOVE_PARENT_SCREEN = 1000F;
+
     private static final int SCREEN_WIDTH = 146;
     private static final int SCREEN_HEIGHT = 64;
 
-    // BUTTON CONSTANTS
     private static final int BUTTON_Y = 46;
     private static final int BUTTON_WIDTH = 50;
     private static final int BUTTON_HEIGHT = 12;
+    private static final int BUTTON_TEXTURE_X = 147;
+    private static final int BUTTON_TEXTURE_Y = 0;
+    private static final int BUTTON_HOVERED_TEXTURE_Y = 13;
+    private static final int BUTTON_PRESSED_TEXTURE_Y = 26;
+    // The two buttons sit side by side with equal gaps around and between them.
+    private static final int BUTTON_GAP = (SCREEN_WIDTH - BUTTON_WIDTH * 2) / 3;
+    private static final int CONFIRM_BUTTON_X = BUTTON_GAP;
+    private static final int CANCEL_BUTTON_X = BUTTON_GAP * 2 + BUTTON_WIDTH;
 
-    // Instance Variables
-    private final ManageClassesScreen manageScreen;
-    private final PrimaryClassSkill classSkillToDelete;
+    private final ManageClassesScreen manageClassesScreen;
+    private final PrimaryClassSkill classToDelete;
+    private boolean isConfirmButtonPressed = false;
+    private boolean isCancelButtonPressed = false;
 
-    private boolean cancelButtonDown = false;
-    private boolean confirmButtonDown = false;
-
-    protected DeleteConfirmationScreen(ManageClassesScreen manageScreen, PrimaryClassSkill classSkillToDelete) {
-        super(Component.literal(""));
-        this.manageScreen = manageScreen;
-        this.classSkillToDelete = classSkillToDelete;
+    protected DeleteConfirmationScreen(ManageClassesScreen manageClassesScreen, PrimaryClassSkill classToDelete) {
+        super(Component.empty());
+        this.manageClassesScreen = manageClassesScreen;
+        this.classToDelete = classToDelete;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         try {
             super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        } catch (Exception ignore) {
+        } catch (Exception exception) {
+            // A broken screen must not take the whole game down with it.
+            PMMOClasses.LOGGER.error("Closing the delete class confirmation because it failed to render", exception);
             onClose();
         }
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderTransparentBackground(guiGraphics);
-        int x = getScreenStartX();
-        int y = getScreenStartY();
 
         guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0F, 0F, 1000F);
-        guiGraphics.blit(TEXTURE, x, y, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        guiGraphics.pose().translate(0F, 0F, DEPTH_ABOVE_PARENT_SCREEN);
 
-        renderDeleteText(guiGraphics);
-        renderButtons(guiGraphics, mouseX, mouseY);
+        guiGraphics.blit(TEXTURE, getScreenStartX(), getScreenStartY(), 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        renderQuestion(guiGraphics);
+        renderButton(guiGraphics, CONFIRM_BUTTON_X, "screen.button.pmmo_classes.confirmation.confirm", isConfirmButtonPressed, mouseX, mouseY);
+        renderButton(guiGraphics, CANCEL_BUTTON_X, "screen.button.pmmo_classes.confirmation.cancel", isCancelButtonPressed, mouseX, mouseY);
 
         guiGraphics.pose().popPose();
+    }
+
+    private void renderQuestion(GuiGraphics guiGraphics) {
+        Component question = Component.translatable("screen.text.pmmo_classes.confirmation.delete_text", classToDelete.getDisplayName());
+        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, TEXT_SCALE, this.font, question, getScreenStartX() + SCREEN_WIDTH / 2, getScreenStartY() + 18, SCREEN_WIDTH * 8 / 10, WHITE);
+    }
+
+    private void renderButton(GuiGraphics guiGraphics, int buttonX, String labelKey, boolean isPressed, int mouseX, int mouseY) {
+        int x = getScreenStartX() + buttonX;
+        int y = getScreenStartY() + BUTTON_Y;
+        int textureY = isPressed ? BUTTON_PRESSED_TEXTURE_Y
+                : isHoveringButton(buttonX, mouseX, mouseY) ? BUTTON_HOVERED_TEXTURE_Y
+                : BUTTON_TEXTURE_Y;
+
+        guiGraphics.blit(TEXTURE, x, y, BUTTON_TEXTURE_X, textureY, BUTTON_WIDTH, BUTTON_HEIGHT);
+        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, TEXT_SCALE, this.font, Component.translatable(labelKey), x + BUTTON_WIDTH / 2, y + BUTTON_HEIGHT / 2, BUTTON_WIDTH, WHITE);
+    }
+
+    private boolean isHoveringButton(int buttonX, double mouseX, double mouseY) {
+        return GUIUtil.isHovering(getScreenStartX() + buttonX, getScreenStartY() + BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT, mouseX, mouseY);
     }
 
     private int getScreenStartX() {
@@ -71,112 +103,39 @@ public class DeleteConfirmationScreen extends Screen {
         return (this.height - SCREEN_HEIGHT) / 2;
     }
 
-    private void renderDeleteText(GuiGraphics guiGraphics) {
-        Component deleteText = Component.translatable("screen.text.pmmo_classes.confirmation.delete_text", GUIUtil.prettifyEnum(this.classSkillToDelete));
-        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, TEXT_SCALE, this.font, deleteText, getScreenStartX() + SCREEN_WIDTH / 2, getScreenStartY() + 18, SCREEN_WIDTH * 8 / 10, 0xFFFFFF);
-    }
-
-    private void renderButtons(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        renderConfirmButton(guiGraphics, mouseX, mouseY);
-        renderCancelButton(guiGraphics, mouseX, mouseY);
-    }
-
-    private void renderConfirmButton(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        int buttonX = getConfirmButtonX();
-        int buttonY = getButtonY();
-
-        boolean isHovering = isHoveringConfirmButton(mouseX, mouseY);
-        int buttonOffset = getButtonOffsetToRender(confirmButtonDown, isHovering, mouseX, mouseY);
-        guiGraphics.blit(TEXTURE, buttonX, buttonY, 147, buttonOffset, BUTTON_WIDTH, BUTTON_HEIGHT);
-
-        Component buttonTextComp = Component.translatable("screen.button.pmmo_classes.confirmation.confirm");
-        int buttonTextX = buttonX + BUTTON_WIDTH / 2;
-        int buttonTextY = buttonY + BUTTON_HEIGHT / 2;
-
-        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, TEXT_SCALE, this.font, buttonTextComp, buttonTextX, buttonTextY, BUTTON_WIDTH, 0xFFFFFF);
-    }
-
-    private int getConfirmButtonX() {
-        return getScreenStartX() + getButtonSpacing();
-    }
-
-    private void renderCancelButton(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        int buttonX = getCancelButtonX();
-        int buttonY = getButtonY();
-
-        boolean isHovering = isHoveringCancelButton(mouseX, mouseY);
-        int buttonOffset = getButtonOffsetToRender(cancelButtonDown, isHovering, mouseX, mouseY);
-        guiGraphics.blit(TEXTURE, buttonX, buttonY, 147, buttonOffset, BUTTON_WIDTH, BUTTON_HEIGHT);
-
-        int buttonTextX = buttonX + BUTTON_WIDTH / 2;
-        int buttonTextY = buttonY + BUTTON_HEIGHT / 2;
-        Component buttonTextComp = Component.translatable("screen.button.pmmo_classes.confirmation.cancel");
-
-        GUIUtil.drawScaledCenteredWordWrap(guiGraphics, TEXT_SCALE, this.font, buttonTextComp, buttonTextX, buttonTextY, BUTTON_WIDTH, 0xFFFFFF);
-    }
-
-    private int getCancelButtonX() {
-        return getScreenStartX() + getButtonSpacing() * 2 + BUTTON_WIDTH ;
-    }
-
-    private int getButtonSpacing() {
-        return (SCREEN_WIDTH - BUTTON_WIDTH * 2) / 3;
-    }
-
-    private int getButtonY() {
-        return getScreenStartY() + BUTTON_Y;
-    }
-
-    private int getButtonOffsetToRender(boolean isButtonDown, boolean isHoveringButton, int mouseX, int mouseY) {
-        if(isButtonDown) {
-            return 26;
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (isHoveringButton(CONFIRM_BUTTON_X, mouseX, mouseY)) {
+            isConfirmButtonPressed = true;
+            return true;
         }
-        else if (isHoveringButton) {
-            return 13;
+        if (isHoveringButton(CANCEL_BUTTON_X, mouseX, mouseY)) {
+            isCancelButtonPressed = true;
+            return true;
         }
-        else {
-            return 0;
-        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    private boolean isHoveringCancelButton(double mouseX, double mouseY) {
-        return GUIUtil.isHovering(getCancelButtonX(), getButtonY(), BUTTON_WIDTH, BUTTON_HEIGHT, mouseX, mouseY);
-    }
-
-    private boolean isHoveringConfirmButton(double mouseX, double mouseY) {
-        return GUIUtil.isHovering(getConfirmButtonX(), getButtonY(), BUTTON_WIDTH, BUTTON_HEIGHT, mouseX, mouseY);
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (isConfirmButtonPressed && isHoveringButton(CONFIRM_BUTTON_X, mouseX, mouseY)) {
+            // The server decides what is removed and answers with CB_ClassRemoved, which refreshes the cards again.
+            PacketDistributor.sendToServer(new SB_RemoveClassSkill(classToDelete.getSkillName()));
+            this.onClose();
+            return true;
+        }
+        if (isCancelButtonPressed && isHoveringButton(CANCEL_BUTTON_X, mouseX, mouseY)) {
+            this.onClose();
+            return true;
+        }
+        isConfirmButtonPressed = false;
+        isCancelButtonPressed = false;
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
     public void onClose() {
         super.onClose();
-        this.manageScreen.createClassCards();
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if(cancelButtonDown && isHoveringCancelButton(mouseX, mouseY)) {
-            this.onClose();
-            return true;
-        } else if(confirmButtonDown && isHoveringConfirmButton(mouseX, mouseY)){
-            PacketDistributor.sendToServer(new SB_RemoveClassSkill(this.classSkillToDelete.getSkillName()));
-            this.onClose();
-            return true;
-        }
-        cancelButtonDown = false;
-        confirmButtonDown = false;
-        return super.mouseReleased(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if(isHoveringCancelButton(mouseX, mouseY)) {
-            cancelButtonDown = true;
-            return true;
-        } else if (isHoveringConfirmButton(mouseX, mouseY)){
-            confirmButtonDown = true;
-            return true;
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
+        this.manageClassesScreen.refreshClassCards();
     }
 }

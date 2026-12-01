@@ -8,10 +8,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.silvertide.pmmo_classes.PMMOClasses;
 import net.silvertide.pmmo_classes.items.ClassGrantItem;
 
-public class ItemRegistry {
+public final class ItemRegistry {
+    private ItemRegistry() {}
+
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, PMMOClasses.MOD_ID);
-    public static void register(IEventBus eventBus) {
-        ITEMS.register(eventBus);
+
+    public static final DeferredHolder<Item, Item> CLASS_GRANT = ITEMS.register("class_grant", ClassGrantItem::new);
+
+    public static void register(IEventBus modEventBus) {
+        ITEMS.register(modEventBus);
     }
-    public static DeferredHolder<Item, Item> CLASS_GRANT = ITEMS.register("class_grant", ClassGrantItem::new);
 }

@@ -1,0 +1,6 @@
+{
+  "parents": [
+    "pmmo_classes:fighter",
+    "pmmo_classes:warlock"
+  ]
+}

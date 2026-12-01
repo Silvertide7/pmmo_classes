@@ -1,0 +1,32 @@
+{
+  "insignias": [
+    {
+      "name": "pmmo_classes.insignia.iron.expert",
+      "level": 1,
+      "color": "teal",
+      "rank": "iron",
+      "experience_cost": 20
+    },
+    {
+      "name": "pmmo_classes.insignia.gold.expert",
+      "level": 2,
+      "color": "teal",
+      "rank": "gold",
+      "experience_cost": 25
+    },
+    {
+      "name": "pmmo_classes.insignia.emerald.expert",
+      "level": 3,
+      "color": "teal",
+      "rank": "emerald",
+      "experience_cost": 30
+    },
+    {
+      "name": "pmmo_classes.insignia.diamond.expert",
+      "level": 4,
+      "color": "teal",
+      "rank": "diamond",
+      "experience_cost": 40
+    }
+  ]
+}

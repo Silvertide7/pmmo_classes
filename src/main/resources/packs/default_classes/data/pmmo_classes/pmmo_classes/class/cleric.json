@@ -1,0 +1,14 @@
+{
+  "group": "pmmo_classes:priest",
+  "icon": "pmmo_classes:textures/classes/cleric.png",
+  "level_icons": {
+    "2": "pmmo_classes:textures/classes/cleric_2.png",
+    "3": "pmmo_classes:textures/classes/cleric_3.png",
+    "4": "pmmo_classes:textures/classes/cleric_4.png"
+  },
+  "subclass_insignia": {
+    "name": "pmmo_classes.insignia.plain.cleric",
+    "color": "white",
+    "experience_cost": 30
+  }
+}

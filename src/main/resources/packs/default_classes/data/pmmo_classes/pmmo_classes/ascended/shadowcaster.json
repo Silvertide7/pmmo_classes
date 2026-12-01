@@ -1,0 +1,6 @@
+{
+  "parents": [
+    "pmmo_classes:rogue",
+    "pmmo_classes:sorcerer"
+  ]
+}

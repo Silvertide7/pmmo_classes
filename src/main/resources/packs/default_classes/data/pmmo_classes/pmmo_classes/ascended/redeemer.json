@@ -1,0 +1,6 @@
+{
+  "parents": [
+    "pmmo_classes:paladin",
+    "pmmo_classes:ranger"
+  ]
+}

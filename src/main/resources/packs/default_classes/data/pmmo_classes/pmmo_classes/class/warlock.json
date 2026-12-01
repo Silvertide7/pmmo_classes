@@ -1,0 +1,14 @@
+{
+  "group": "pmmo_classes:mage",
+  "icon": "pmmo_classes:textures/classes/warlock.png",
+  "level_icons": {
+    "2": "pmmo_classes:textures/classes/warlock_2.png",
+    "3": "pmmo_classes:textures/classes/warlock_3.png",
+    "4": "pmmo_classes:textures/classes/warlock_4.png"
+  },
+  "subclass_insignia": {
+    "name": "pmmo_classes.insignia.plain.warlock",
+    "color": "purple",
+    "experience_cost": 30
+  }
+}

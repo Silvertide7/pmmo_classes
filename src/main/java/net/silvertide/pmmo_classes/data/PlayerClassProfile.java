@@ -3,282 +3,307 @@ package net.silvertide.pmmo_classes.data;
 import harmonised.pmmo.api.APIUtils;
 import harmonised.pmmo.core.Core;
 import harmonised.pmmo.core.IDataStorage;
-import harmonised.pmmo.network.Networking;
-import harmonised.pmmo.network.clientpackets.CP_SyncData_ClearXp;
 import harmonised.pmmo.storage.Experience;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.LogicalSide;
 import net.silvertide.pmmo_classes.config.ServerConfig;
 import net.silvertide.pmmo_classes.utils.ClassUtil;
 import net.silvertide.pmmo_classes.utils.PMMOUtil;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
+/**
+ * The classes a player holds, read from their PMMO skills, together with every rule about which
+ * classes they may gain and keep.
+ *
+ * <p>It is a snapshot: build a new one whenever the player's skills may have changed. The methods
+ * that remove or grant skills re-read the snapshot themselves.
+ */
 public class PlayerClassProfile {
-    private Map<PrimaryClassSkill, Experience> primaryClassMap;
-    private Map<SubClassSkill, Experience> subClassMap;
-    private AscendedClassSkill ascendedClassSkill;
+    // Sorting by id keeps the manage classes screen and the cleanup rules in a stable order.
+    private static final Comparator<IClassSkill> BY_ID = Comparator.comparing(IClassSkill::id);
+
+    private final HolderLookup.Provider registries;
+    private final Map<PrimaryClassSkill, Experience> primaryClasses = new TreeMap<>(BY_ID);
+    private final Map<SubClassSkill, Experience> subClasses = new TreeMap<>(BY_ID);
+    private @Nullable AscendedClassSkill ascendedClass;
 
     public PlayerClassProfile(Player player) {
-        setupProfile(player);
+        this.registries = player.registryAccess();
+        refresh(player);
     }
 
-    private void setupProfile(Player player) {
-        primaryClassMap = new EnumMap<>(PrimaryClassSkill.class);
-        subClassMap = new EnumMap<>(SubClassSkill.class);
-        ascendedClassSkill = null;
+    private void refresh(Player player) {
+        primaryClasses.clear();
+        subClasses.clear();
+        ascendedClass = null;
 
-        UUID playerUUID = (player instanceof ServerPlayer serverPlayer) ? serverPlayer.getUUID() : null;
-        IDataStorage dataStorage = Core.get((player instanceof ServerPlayer) ? LogicalSide.SERVER : LogicalSide.CLIENT).getData();
+        boolean isServerSide = player instanceof ServerPlayer;
+        IDataStorage pmmoData = Core.get(isServerSide ? LogicalSide.SERVER : LogicalSide.CLIENT).getData();
+        if (pmmoData == null) return;
 
-        if (dataStorage != null) {
-            var xpMap = dataStorage.getXpMap(playerUUID);
+        // The client only holds its own player's skills, which PMMO looks up with a null id.
+        UUID playerId = isServerSide ? player.getUUID() : null;
+        pmmoData.getXpMap(playerId).forEach((skill, experience) -> {
+            ClassUtil.getPrimaryClass(registries, skill).ifPresent(primaryClass -> primaryClasses.put(primaryClass, experience));
+            ClassUtil.getSubClass(registries, skill).ifPresent(subClass -> subClasses.put(subClass, experience));
+            if (ascendedClass == null) {
+                ascendedClass = ClassUtil.getAscendedClass(registries, skill).orElse(null);
+            }
+        });
+    }
 
-            // Loop through all player skills and see if they are a primary class, sub class, or ascended class and store that data.
-            xpMap.forEach((skillKey, experience) -> {
-                        ClassUtil.getPrimaryClass(skillKey).ifPresent(primaryClassSkill -> primaryClassMap.put(primaryClassSkill, experience));
-                        ClassUtil.getSubClass(skillKey).ifPresent(subClassSkill -> subClassMap.put(subClassSkill, experience));
+    // ---------------------------------------------------------------------------------------------
+    // What the player holds
+    // ---------------------------------------------------------------------------------------------
 
-                        if(ascendedClassSkill == null) {
-                            ClassUtil.getAscendedClass(skillKey).ifPresent(ascendedClass -> this.ascendedClassSkill = ascendedClass);
-                        }
+    /** Each primary class the player holds with their experience in it. */
+    public Map<PrimaryClassSkill, Experience> getPrimaryClasses() {
+        return primaryClasses;
+    }
+
+    public Set<SubClassSkill> getSubClasses() {
+        return subClasses.keySet();
+    }
+
+    public @Nullable AscendedClassSkill getAscendedClass() {
+        return ascendedClass;
+    }
+
+    /** The subclass the player holds for this primary class, if any. */
+    public Optional<SubClassSkill> findSubClassOf(PrimaryClassSkill primaryClass) {
+        return subClasses.entrySet().stream()
+                .filter(subClass -> levelOf(subClass.getValue()) >= 1 && subClass.getKey().parent().equals(primaryClass.id()))
+                .map(Map.Entry::getKey)
+                .findFirst();
+    }
+
+    /**
+     * Everything the player loses by giving up a primary class: the class, its subclasses, and the
+     * ascended class if it was earned through that primary. Empty if the player does not hold the class.
+     */
+    public List<IClassSkill> getClassesLostWith(String primaryClassSkill) {
+        List<IClassSkill> classesLost = new ArrayList<>();
+
+        primaryClasses.keySet().stream()
+                .filter(primaryClass -> primaryClass.getSkillName().equals(primaryClassSkill))
+                .findFirst()
+                .ifPresent(primaryClass -> {
+                    classesLost.add(primaryClass);
+                    subClasses.keySet().stream()
+                            .filter(subClass -> subClass.parent().equals(primaryClass.id()))
+                            .forEach(classesLost::add);
+                    if (ascendedClass != null && ascendedClass.requires(primaryClass)) {
+                        classesLost.add(ascendedClass);
                     }
-            );
+                });
+
+        return classesLost;
+    }
+
+    public static long levelOf(Experience experience) {
+        return experience.getLevel().getLevel();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Rules for gaining a class
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Whether the player may have the class skill set to the level.
+     *
+     * @param level the level the skill would end up at, not the number of levels gained
+     */
+    public AddClassSkillResult canAddClassSkill(String skill, long level) {
+        Optional<PrimaryClassSkill> primaryClass = ClassUtil.getPrimaryClass(registries, skill);
+        if (primaryClass.isPresent()) {
+            return canAddPrimaryClass(primaryClass.get(), level);
         }
-    }
 
-    public void refreshProfile(Player player) {
-        setupProfile(player);
-    }
-
-    // Returns a SubClassSkill if it exists and is >= level 1, and matches the passed PrimaryClassSkill.
-    public Optional<SubClassSkill> findMatchingSubClass(PrimaryClassSkill primaryClassSkill) {
-        return this.subClassMap.entrySet().stream().filter(entry ->
-                entry.getValue().getLevel().getLevel() >= 1 &&
-                primaryClassSkill.equals(entry.getKey().getParentClass())
-        ).findFirst().map(Map.Entry::getKey);
-    }
-
-    public Optional<Map.Entry<PrimaryClassSkill, Experience>> findMatchingPrimaryClass(SubClassSkill subClassSkill) {
-        return this.primaryClassMap.entrySet().stream().filter(entry ->
-                entry.getValue().getLevel().getLevel() >= 1 &&
-                        subClassSkill.getParentClass() == entry.getKey()
-        ).findFirst();
-    }
-
-    public int getNumPrimaryClasses() {
-        return primaryClassMap.size();
-    }
-
-    public List<PrimaryClassSkill> getPrimaryClassesAsList() {
-        if(!primaryClassMap.isEmpty()) {
-            return primaryClassMap.keySet().stream().toList();
-        } else {
-            return new ArrayList<>();
+        Optional<SubClassSkill> subClass = ClassUtil.getSubClass(registries, skill);
+        if (subClass.isPresent()) {
+            return canAddSubClass(subClass.get(), level);
         }
-    }
 
-    public List<SubClassSkill> getSubClassesAsList() {
-        if(!subClassMap.isEmpty()) {
-            return subClassMap.keySet().stream().toList();
-        } else {
-            return new ArrayList<>();
+        Optional<AscendedClassSkill> ascendedClassToAdd = ClassUtil.getAscendedClass(registries, skill);
+        if (ascendedClassToAdd.isPresent()) {
+            return canAddAscendedClass(ascendedClassToAdd.get(), level);
         }
+
+        return AddClassSkillResult.failure("fall_through");
     }
 
-    // GETTERS AND SETTERS
-    public Map<PrimaryClassSkill, Experience> getPrimaryClassMap() {
-        return primaryClassMap;
-    }
-
-    public Map<SubClassSkill, Experience> getSubClassMap() {
-        return subClassMap;
-    }
-
-    public AscendedClassSkill getAscendedClassSkill() {
-        return ascendedClassSkill;
-    }
-
-    // Check if the player has more classes than is allowed. If so remove the excess classes.
-    public boolean checkAndUpdatePrimaryClasses(ServerPlayer serverPlayer) {
-        if(this.getPrimaryClassMap().size() > ServerConfig.NUM_CLASSES_ALLOWED.get()) {
-            List<Map.Entry<PrimaryClassSkill, Experience>> sortedEntries = this.getPrimaryClassMap().entrySet()
-                    .stream()
-                    .sorted(Comparator.comparingLong(entry -> entry.getValue().getLevel().getLevel())) // Sort by level
-                    .toList();
-
-            // Remove the lowest level entries (if necessary)
-            List<Map.Entry<PrimaryClassSkill, Experience>> entriesToRemove = sortedEntries.subList(0, sortedEntries.size() - ServerConfig.NUM_CLASSES_ALLOWED.get());
-            PMMOUtil.deleteSkills(serverPlayer, entriesToRemove.stream().map(entry -> entry.getKey().getSkillName()).toList());
-            return !entriesToRemove.isEmpty();
+    private AddClassSkillResult canAddPrimaryClass(PrimaryClassSkill primaryClass, long level) {
+        int maxLevel = ServerConfig.MAX_LEVEL_ALLOWED.get();
+        if (level > maxLevel) {
+            return AddClassSkillResult.failure("above_max_level", maxLevel);
         }
-        return false;
-    }
 
-    // This method checks if multiple subclasses exist for a single primary class type, which is a no no. If it does it just
-    // deletes off all but the first in the list because it has no other way of knowing which to delete, they will all be level 1.
-    public boolean checkAndUpdateSubClasses(ServerPlayer serverPlayer, SubClassSkill subClassSkillAdded) {
-        List<PrimaryClassSkill> primaryClassSkills = this.getPrimaryClassesAsList();
+        // A class the player already holds can only go up one level at a time.
+        Experience heldExperience = primaryClasses.get(primaryClass);
+        if (heldExperience != null) {
+            long heldLevel = levelOf(heldExperience);
+            if (level == heldLevel + 1) {
+                return AddClassSkillResult.success("primary_success", primaryClass.getDisplayName(), level);
+            }
+            if (heldLevel == maxLevel) {
+                return AddClassSkillResult.failure("max_level_reached", primaryClass.getDisplayName());
+            }
+            return AddClassSkillResult.failure("invalid_level", primaryClass.getDisplayName(), heldLevel + 1);
+        }
 
-        Set<String> subClassesToRemove = new HashSet<>();
-        Map<PrimaryClassSkill, List<SubClassSkill>> primaryToSubMap = new HashMap<>();
-        for (SubClassSkill subClassSkill : this.getSubClassesAsList()) {
-            // Check to see if the subclass has a proper parent class.
-            if (!primaryClassSkills.contains(subClassSkill.getParentClass())) {
-                subClassesToRemove.add(subClassSkill.getSkillName());
-            } else {
-                // If it wasn't removed from the previous call then it does have a proper parent, check if there
-                // are too many subclasses for any one parent.
-                primaryToSubMap.computeIfAbsent(subClassSkill.getParentClass(), k -> new ArrayList<>()).add(subClassSkill);
+        // From here on this is a class the player does not hold yet.
+        if (primaryClasses.size() >= ServerConfig.NUM_CLASSES_ALLOWED.get()) {
+            return AddClassSkillResult.failure("class_capacity_reached");
+        }
+
+        int secondClassLevelRequirement = ServerConfig.SECOND_CLASS_LEVEL_REQ.get();
+        for (Map.Entry<PrimaryClassSkill, Experience> heldClass : primaryClasses.entrySet()) {
+            if (levelOf(heldClass.getValue()) < secondClassLevelRequirement) {
+                return AddClassSkillResult.failure("below_level_req", secondClassLevelRequirement, heldClass.getKey().getDisplayName());
             }
         }
 
-        for (Map.Entry<PrimaryClassSkill, List<SubClassSkill>> entry : primaryToSubMap.entrySet()) {
-            if (entry.getValue().size() > 1) {
-                if(subClassSkillAdded != null && entry.getKey() == subClassSkillAdded.getParentClass()) {
-                    subClassesToRemove.addAll(entry.getValue().stream().filter(subClass -> subClass != subClassSkillAdded).map(SubClassSkill::getSkillName).toList());
-                } else {
-                    subClassesToRemove.addAll(entry.getValue().subList(1, entry.getValue().size()).stream().map(SubClassSkill::getSkillName).toList());
-                }
+        if (level != 1) {
+            return AddClassSkillResult.failure("level_one_req", primaryClass.getDisplayName());
+        }
+
+        return AddClassSkillResult.success("primary_success", primaryClass.getDisplayName(), level);
+    }
+
+    private AddClassSkillResult canAddSubClass(SubClassSkill subClass, long level) {
+        if (level != 1) {
+            return AddClassSkillResult.failure("fall_through");
+        }
+        if (subClasses.containsKey(subClass)) {
+            return AddClassSkillResult.failure("duplicate_subclass", subClass.getDisplayName());
+        }
+
+        Component parentName = ClassUtil.skillDisplayName(subClass.parent().getPath());
+        Optional<Experience> parentExperience = primaryClasses.entrySet().stream()
+                .filter(heldClass -> heldClass.getKey().id().equals(subClass.parent()) && levelOf(heldClass.getValue()) >= 1)
+                .map(Map.Entry::getValue)
+                .findFirst();
+
+        if (parentExperience.isEmpty()) {
+            return AddClassSkillResult.failure("no_parent_class", parentName, subClass.getDisplayName());
+        }
+
+        int subClassLevelRequirement = ServerConfig.SUB_CLASS_LEVEL_REQ.get();
+        if (levelOf(parentExperience.get()) < subClassLevelRequirement) {
+            return AddClassSkillResult.failure("sub_level_req_not_met", parentName, subClassLevelRequirement, subClass.getDisplayName());
+        }
+
+        // Holding a different subclass of the same parent is allowed here: removeInvalidSubClasses replaces it after the grant.
+        return AddClassSkillResult.success("sub_success", parentName, subClass.getDisplayName());
+    }
+
+    private AddClassSkillResult canAddAscendedClass(AscendedClassSkill ascendedClassToAdd, long level) {
+        if (level != 1) {
+            return AddClassSkillResult.failure("fall_through");
+        }
+        if (ascendedClass != null) {
+            return AddClassSkillResult.failure("only_one_ascended_class");
+        }
+        return AddClassSkillResult.success("ascended_success", ascendedClassToAdd.getDisplayName());
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Rules for keeping classes. These change the player's PMMO skills.
+    // ---------------------------------------------------------------------------------------------
+
+    /** Removes the lowest level primary classes until the player is within numClassesAllowed. */
+    public void removeExcessPrimaryClasses(ServerPlayer serverPlayer) {
+        int excessClassCount = primaryClasses.size() - ServerConfig.NUM_CLASSES_ALLOWED.get();
+        if (excessClassCount <= 0) return;
+
+        List<String> lowestLevelClasses = primaryClasses.entrySet().stream()
+                .sorted(Comparator.comparingLong(heldClass -> levelOf(heldClass.getValue())))
+                .limit(excessClassCount)
+                .map(heldClass -> heldClass.getKey().getSkillName())
+                .toList();
+
+        removeSkills(serverPlayer, lowestLevelClasses);
+    }
+
+    /**
+     * Removes subclasses whose primary class the player no longer holds, and all but one subclass
+     * of each primary class.
+     *
+     * @param subClassJustAdded the subclass to keep when it conflicts with an older one, or null to keep the first
+     */
+    public void removeInvalidSubClasses(ServerPlayer serverPlayer, @Nullable SubClassSkill subClassJustAdded) {
+        Set<ResourceLocation> heldPrimaryClassIds = primaryClasses.keySet().stream().map(PrimaryClassSkill::id).collect(Collectors.toSet());
+        Map<ResourceLocation, List<SubClassSkill>> subClassesByParent = subClasses.keySet().stream()
+                .collect(Collectors.groupingBy(SubClassSkill::parent, TreeMap::new, Collectors.toList()));
+
+        Set<String> subClassesToRemove = new LinkedHashSet<>();
+        subClassesByParent.forEach((parentId, siblings) -> {
+            if (!heldPrimaryClassIds.contains(parentId)) {
+                siblings.forEach(orphan -> subClassesToRemove.add(orphan.getSkillName()));
+            } else if (siblings.size() > 1) {
+                SubClassSkill subClassToKeep = siblings.contains(subClassJustAdded) ? subClassJustAdded : siblings.getFirst();
+                siblings.stream()
+                        .filter(sibling -> !sibling.equals(subClassToKeep))
+                        .forEach(replaced -> subClassesToRemove.add(replaced.getSkillName()));
             }
-        }
+        });
 
-        if (!subClassesToRemove.isEmpty()) {
-            PMMOUtil.deleteSkills(serverPlayer, new ArrayList<>(subClassesToRemove));
-            return true;
-        }
-
-        return false;
+        removeSkills(serverPlayer, subClassesToRemove);
     }
 
-    public void checkAndUpdateAscendedClasses(ServerPlayer serverPlayer) {
-        // If you have an ascended class but ascended classes are not active, delete it
-        if(!ServerConfig.ASCENDED_CLASSES_ACTIVE.get() && this.getAscendedClassSkill() != null) {
-            PMMOUtil.deleteSkills(serverPlayer, List.of(this.getAscendedClassSkill().getSkillName()));
-        } else if(ServerConfig.ASCENDED_CLASSES_ACTIVE.get()) {
-            // If ascended classes are active and you currently don't have one, and you have 2 primary classes, check if one should be granted.
-            List<PrimaryClassSkill> primaryClassesMeetingRequirements = this.getPrimaryClassMap().entrySet().stream()
-                    .filter(entry -> entry.getValue().getLevel().getLevel() >= ServerConfig.ASCENDED_CLASS_LEVEL_REQ.get())
-                    .map(Map.Entry::getKey)
-                    .toList();
+    /**
+     * Grants the ascended class the player has earned and removes any other they hold. One is earned
+     * when exactly two primary classes reach ascendedClassLevelReq and a datapack defines an ascended
+     * class for that pair.
+     */
+    public void updateAscendedClass(ServerPlayer serverPlayer) {
+        Optional<AscendedClassSkill> earnedAscendedClass = findEarnedAscendedClass();
+        boolean nothingToChange = Objects.equals(ascendedClass, earnedAscendedClass.orElse(null));
+        if (nothingToChange) return;
 
-            if(primaryClassesMeetingRequirements.size() == 2) {
-                AscendedClassSkill.getAscendedClassSkill(primaryClassesMeetingRequirements.get(0), primaryClassesMeetingRequirements.get(1))
-                        .ifPresent(newAscendedClassSkill -> {
-                            if(this.ascendedClassSkill == null || this.ascendedClassSkill != newAscendedClassSkill) {
-                                if(this.ascendedClassSkill != null) {
-                                    PMMOUtil.deleteSkills(serverPlayer, List.of(this.getAscendedClassSkill().getSkillName()));
-                                }
-                                APIUtils.setLevel(newAscendedClassSkill.getSkillName(), serverPlayer, 1);
-                                serverPlayer.sendSystemMessage(Component.translatable("pmmo_classes.message.gained_ascended_class", newAscendedClassSkill.getTranslatedSkillName()));
-                            }
-                        });
-            } else if(this.ascendedClassSkill != null) {
-                PMMOUtil.deleteSkills(serverPlayer, List.of(this.getAscendedClassSkill().getSkillName()));
-            }
+        if (ascendedClass != null) {
+            PMMOUtil.deleteSkills(serverPlayer, List.of(ascendedClass.getSkillName()));
         }
+        earnedAscendedClass.ifPresent(newAscendedClass -> {
+            APIUtils.setLevel(newAscendedClass.getSkillName(), serverPlayer, 1);
+            serverPlayer.sendSystemMessage(Component.translatable("pmmo_classes.message.gained_ascended_class", newAscendedClass.getDisplayName()));
+        });
+        refresh(serverPlayer);
     }
 
+    private Optional<AscendedClassSkill> findEarnedAscendedClass() {
+        if (!ServerConfig.ASCENDED_CLASSES_ACTIVE.get()) return Optional.empty();
 
+        int ascendedClassLevelRequirement = ServerConfig.ASCENDED_CLASS_LEVEL_REQ.get();
+        List<PrimaryClassSkill> qualifyingClasses = primaryClasses.entrySet().stream()
+                .filter(heldClass -> levelOf(heldClass.getValue()) >= ascendedClassLevelRequirement)
+                .map(Map.Entry::getKey)
+                .toList();
 
-    public AddClassSkillResult canAddClassSkill(String skill, Long level) {
-        // If the skill is a primary class, validate it
-        Optional<PrimaryClassSkill> primaryClassSkill = ClassUtil.getPrimaryClass(skill);
-        if(primaryClassSkill.isPresent()) {
-            return validatePrimaryClassSkill(primaryClassSkill.get(), level);
-        }
-
-        // If the skill is a subclass, validate it
-        Optional<SubClassSkill> subClassSkill = ClassUtil.getSubClass(skill);
-        if(subClassSkill.isPresent()) {
-           return validateSubClassSkill(subClassSkill.get(), level);
-        }
-
-        // If the skill is an ascended class, validate it
-        Optional<AscendedClassSkill> ascendedClassSkill= ClassUtil.getAscendedClass(skill);
-        if(ascendedClassSkill.isPresent()) {
-            return validateAscendedClassSkill(ascendedClassSkill.get(), level);
-        }
-
-        // If it was no valid classes then fail.
-        return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.fall_through"));
+        if (qualifyingClasses.size() != 2) return Optional.empty();
+        return ClassUtil.getAscendedClass(registries, qualifyingClasses.get(0), qualifyingClasses.get(1));
     }
 
-    private AddClassSkillResult validatePrimaryClassSkill(PrimaryClassSkill primaryClassSkill, Long level) {
-        // If adding a primary class, make sure you don't already have the maximum number of primary classes and that
-        // you meet the level requirement to take a second class. Also make sure the level is not
-        Optional<Map.Entry<PrimaryClassSkill, Experience>> matchingEntry = this.primaryClassMap.entrySet()
-                .stream()
-                .filter(primaryClassSkillExperienceEntry -> primaryClassSkillExperienceEntry.getKey() == primaryClassSkill).findFirst();
-
-        // If the level you are trying to obtain is higher than the max allowed, deny it no matter what skill it is. If it passes this then it is a valid level.
-        if(level > ServerConfig.MAX_LEVEL_ALLOWED.get()) {
-            return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.above_max_level", ServerConfig.MAX_LEVEL_ALLOWED.get()));
-        }
-
-        // If you already have this class check if you are gaining exactly 1 level.
-        if(matchingEntry.isPresent()) {
-            if(level != matchingEntry.get().getValue().getLevel().getLevel() + 1) {
-                if(matchingEntry.get().getValue().getLevel().getLevel() == ServerConfig.MAX_LEVEL_ALLOWED.get()) {
-                    return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.max_level_reached", primaryClassSkill.getTranslatedSkillName()));
-                }
-                return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.invalid_level", primaryClassSkill.getTranslatedSkillName(), matchingEntry.get().getValue().getLevel().getLevel() + 1));
-            }
-            return new AddClassSkillResult(true, Component.translatable("pmmo_classes.use_class_grant.message.primary_success", primaryClassSkill.getTranslatedSkillName(), level));
-        }
-
-        // If we made it this far we know this is a brand new class, not an existing one.
-        // Check to make sure we aren't going over the number of classes allowed.
-        if(this.primaryClassMap.size() >= ServerConfig.NUM_CLASSES_ALLOWED.get()) {
-            return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.class_capacity_reached"));
-        }
-
-        // If there is exactly 1 class then we need to check if we have reached the level requirement to gain another class.
-        if(this.primaryClassMap.size() == 1) {
-            Map.Entry<PrimaryClassSkill, Experience> entry = this.primaryClassMap.entrySet().iterator().next();
-            if(entry.getKey() != primaryClassSkill && entry.getValue().getLevel().getLevel() < ServerConfig.SECOND_CLASS_LEVEL_REQ.get()) {
-                return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.below_level_req", ServerConfig.SECOND_CLASS_LEVEL_REQ.get(), entry.getKey().getTranslatedSkillName()));
-            }
-        }
-
-        // Make sure the new classes level is 1.
-        if(level != 1) {
-            return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.level_one_req", primaryClassSkill.getTranslatedSkillName()));
-        }
-
-        return new AddClassSkillResult(true, Component.translatable("pmmo_classes.use_class_grant.message.primary_success", primaryClassSkill.getTranslatedSkillName(), level));
+    private void removeSkills(ServerPlayer serverPlayer, Collection<String> skills) {
+        if (skills.isEmpty()) return;
+        PMMOUtil.deleteSkills(serverPlayer, List.copyOf(skills));
+        refresh(serverPlayer);
     }
-
-
-    private AddClassSkillResult validateSubClassSkill(SubClassSkill subClassSkill, Long level) {
-        // First lets see if we already have a subclass with this type. If so fail, you can't get it again.
-        Optional<Map.Entry<SubClassSkill, Experience>> matchingEntry = this.subClassMap.entrySet()
-                .stream()
-                .filter(subClassSkillEntry -> subClassSkillEntry.getKey() == subClassSkill).findFirst();
-        if(matchingEntry.isPresent()) {
-            return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.duplicate_subclass", subClassSkill.getTranslatedSkillName()));
-        }
-
-        // Check to make sure we have the primary class in order to take this subclass
-        Optional<Map.Entry<PrimaryClassSkill, Experience>> parentPrimaryClassEntry = findMatchingPrimaryClass(subClassSkill);
-        if(parentPrimaryClassEntry.isEmpty()) {
-            return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.no_parent_class", subClassSkill.getParentClass().getTranslatedSkillName(), subClassSkill.getTranslatedSkillName()));
-        }
-        // If we do, check to make sure that primary class has the required level before you take a subclass.
-        if(parentPrimaryClassEntry.get().getValue().getLevel().getLevel() < ServerConfig.SUB_CLASS_LEVEL_REQ.get()) {
-            return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.sub_level_req_not_met", parentPrimaryClassEntry.get().getKey().getTranslatedSkillName(), ServerConfig.SUB_CLASS_LEVEL_REQ.get(), subClassSkill.getTranslatedSkillName()));
-        }
-
-        return new AddClassSkillResult(true, Component.translatable("pmmo_classes.use_class_grant.message.sub_success", subClassSkill.getParentClass().getTranslatedSkillName(), subClassSkill.getTranslatedSkillName()));
-    }
-
-    private AddClassSkillResult validateAscendedClassSkill(AscendedClassSkill ascendedClassSkill, Long level) {
-        if(this.ascendedClassSkill != null) {
-            return new AddClassSkillResult(false, Component.translatable("pmmo_classes.use_class_grant.message.only_one_ascended_class"));
-        }
-        return new AddClassSkillResult(true, Component.translatable("pmmo_classes.use_class_grant.message.ascended_success"));
-    }
-
 }
