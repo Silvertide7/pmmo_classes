@@ -12,6 +12,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.silvertide.pmmo_classes.config.ServerConfig;
+import net.silvertide.pmmo_classes.config.StartupConfig;
 import net.silvertide.pmmo_classes.registry.ClassRegistries;
 import net.silvertide.pmmo_classes.registry.ItemRegistry;
 import net.silvertide.pmmo_classes.registry.LootFunctionRegistry;
@@ -33,16 +34,21 @@ public class PMMOClasses {
         LootFunctionRegistry.register(modEventBus);
         modEventBus.addListener(PMMOClasses::addDefaultClassesPack);
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC, String.format("%s-server.toml", MOD_ID));
+        modContainer.registerConfig(ModConfig.Type.STARTUP, StartupConfig.SPEC, String.format("%s-startup.toml", MOD_ID));
     }
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
-    // The original classes ship as a datapack that is enabled by default and can be disabled like any other.
+    // The original classes ship as a datapack that can be disabled like any other. A pack source that is not
+    // added automatically leaves it off in new worlds, for modpacks that bring their own classes.
     private static void addDefaultClassesPack(AddPackFindersEvent event) {
         boolean alwaysActive = false;
+        PackSource packSource = StartupConfig.DEFAULT_CLASSES_IN_NEW_WORLDS.get()
+                ? PackSource.BUILT_IN
+                : PackSource.create(PackSource.BUILT_IN::decorate, false);
         event.addPackFinders(id(DEFAULT_CLASSES_PACK_PATH), PackType.SERVER_DATA, Component.literal("PMMO Classes: Default Classes"),
-                PackSource.BUILT_IN, alwaysActive, Pack.Position.BOTTOM);
+                packSource, alwaysActive, Pack.Position.BOTTOM);
     }
 }

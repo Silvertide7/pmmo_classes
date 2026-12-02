@@ -3,6 +3,7 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.75'
+    id "me.modmuss50.mod-publish-plugin" version "0.8.3"
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -214,5 +215,42 @@ idea {
     module {
         downloadSources = true
         downloadJavadoc = true
+    }
+}
+
+// Publishing to CurseForge and announcing on Discord, run by .github/workflows/publish.yml when a GitHub release is
+// published. mod_version already includes the Minecraft version (e.g. 1.21.1-2.1.0), so it is used as is.
+publishMods {
+    file = jar.archiveFile
+    modLoaders.add("neoforge")
+    changelog = new File("$project.rootDir/CHANGELOG.md").getText('UTF-8')
+    version = mod_version
+    type = STABLE
+    displayName = "${mod_id}-${mod_version}"
+    dryRun = System.getenv("PUBLISH_DRY_RUN") == "true"
+
+    curseforge {
+        projectId = "${curseforge_project}"
+        projectSlug = "project-mmo-classes"
+        accessToken = providers.environmentVariable("CF_TOKEN")
+
+        minecraftVersions.add(minecraft_version)
+        javaVersions.add(JavaVersion.VERSION_21)
+
+        clientRequired = true
+        serverRequired = true
+
+        requires("project-mmo", "project-mmo-skill-books")
+    }
+
+    discord {
+        webhookUrl = providers.environmentVariable("DISCORD_WEBHOOK_URL")
+        dryRunWebhookUrl = providers.environmentVariable("DISCORD_WEBHOOK_TEST_URL")
+        username = "PMMO: Classes"
+        style {
+            look = "MODERN"
+            color = "curseforge"
+            link = "EMBED"
+        }
     }
 }

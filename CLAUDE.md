@@ -95,6 +95,12 @@ Notes:
 - `icon` and `level_icons` are full texture paths from any resource pack or mod. The manage screen
   draws the highest `level_icons` entry at or below the class level, else `icon`, else nothing. Any
   size works; it is scaled into a 21x21 slot.
+- A file at the same path in a higher-priority pack replaces the entry. A file holding only
+  `{ "neoforge:conditions": [ { "type": "neoforge:false" } ] }` removes it (NeoForge loads datapack
+  registries with conditions). Removing a primary class leaves its subclasses and ascended classes
+  without a parent; the validator warns and they can never be granted.
+- Two ascended classes with the same parents: the one with the last id wins
+  (`ClassUtil.getAscendedClass`), and the validator warns.
 - Only `group` is required on a class. Ascended classes are optional; a pair with no file simply
   earns nothing.
 - Textures and names (`pmmo.<skill>` lang keys) come from resource packs, not datapacks. A class
@@ -117,7 +123,9 @@ has to spell out the `pmmo_skill_books:skill_grant_data` component by hand.
 The original 13 classes, 39 subclasses and 78 ascended classes ship as a built-in datapack at
 `src/main/resources/packs/default_classes/`, added in `PMMOClasses.addDefaultClassesPack`. It is enabled by
 default in new and existing worlds and can be disabled like any datapack (pack id
-`mod/pmmo_classes:packs/default_classes`); once disabled it stays off for that world. Its four groups (warrior, priest, mage, expert) share
+`mod/pmmo_classes:packs/default_classes`); once disabled it stays off for that world. With
+`defaultClassesInNewWorlds = false` (`config/StartupConfig`) the pack's source is not added
+automatically, so new worlds start without it. Its four groups (warrior, priest, mage, expert) share
 one iron/gold/emerald/diamond ladder for levels 1-4. Each class has its own color and gets 4
 insignias plus a subclass insignia; each group also gets 4 combo insignias in its own color that
 offer every class in the group, as the mod had before datapacks. That is 81 items in all.
@@ -224,6 +232,8 @@ PMMO's clear-xp packet. Outside the login purge, only `PlayerClassProfile.remove
 - `PMMOClasses` — mod entry; registers items, creative tab, class registries, loot function, the
   built-in pack and the server config.
 - `config/ServerConfig` — `pmmo_classes-server.toml`; all values are `worldRestart`.
+- `config/StartupConfig` — `pmmo_classes-startup.toml`, read once at game start:
+  `defaultClassesInNewWorlds`.
 - `data/` — the class records, `PlayerClassProfile` (rules), `ClassDatapackValidator`.
 - `items/ClassGrantItem` — the single registered item, `pmmo_classes:class_grant`, a plain Skill
   Books grant item. Every insignia is this item with different data components.
@@ -269,6 +279,28 @@ screens and the creative tab have no tests and are checked in game.
 
 Version lives in `gradle.properties` as `mod_version` (`<mc>-<mod>`, e.g. `1.21.1-2.1.0`). `run/`
 is the dev game directory and is gitignored.
+
+## Releasing
+
+Publishing is done by GitHub releases, not by pushing. `.github/workflows/build.yml` only builds on
+every push and pull request. Publishing a release on GitHub runs `.github/workflows/publish.yml`,
+which calls `./gradlew publishMods` (modmuss50's mod-publish-plugin, configured in the `publishMods`
+block of `build.gradle`): it uploads the jar to CurseForge project `1201414` (`project-mmo-classes`)
+with Project MMO and PMMO Skill Books as required dependencies, and posts to Discord.
+
+1. Bump `mod_version` in `gradle.properties` and update `CHANGELOG.md`; the whole file is the
+   release notes on CurseForge and Discord.
+2. Commit and push.
+3. On GitHub, draft a release on a new tag (e.g. `v1.21.1-2.1.0`) targeting this branch and publish it.
+
+`Actions → Publish → Run workflow` with `dry_run` checked builds and validates without uploading, and
+posts to the test Discord webhook if one is set. The repo needs the secrets `CF_TOKEN` and
+`DISCORD_WEBHOOK_URL` (`DISCORD_WEBHOOK_TEST_URL` optional). Locally,
+`PUBLISH_DRY_RUN=true DISCORD_WEBHOOK_URL=https://example.invalid ./gradlew publishCurseforge` shows
+what would be uploaded without sending anything.
+
+`mod_version` already includes the Minecraft version, so `publishMods` uses it as is for the
+CurseForge version and display name, unlike the other mods that prefix `minecraft_version`.
 
 `CHANGELOG.md` entries are short and plain: one line per player-facing change, a closing "Bug fixes."
 line instead of listing small fixes, and a brief "For pack makers" list for datapack or lang changes.
