@@ -1,0 +1,10 @@
+{
+  "group": "pmmo_classes:expert",
+  "color": "light_green",
+  "icon": "pmmo_classes:textures/classes/ranger.png",
+  "level_icons": {
+    "2": "pmmo_classes:textures/classes/ranger_2.png",
+    "3": "pmmo_classes:textures/classes/ranger_3.png",
+    "4": "pmmo_classes:textures/classes/ranger_4.png"
+  }
+}

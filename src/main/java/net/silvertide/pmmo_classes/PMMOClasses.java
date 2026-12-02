@@ -1,51 +1,71 @@
 package net.silvertide.pmmo_classes;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.silvertide.pmmo_classes.client.keybindings.Keybindings;
-import net.silvertide.pmmo_classes.config.Config;
+import net.silvertide.pmmo_classes.config.ServerConfig;
+import net.silvertide.pmmo_classes.network.PacketHandler;
+import net.silvertide.pmmo_classes.registry.ClassRegistries;
 import net.silvertide.pmmo_classes.registry.ItemRegistry;
+import net.silvertide.pmmo_classes.registry.LootFunctionRegistry;
 import net.silvertide.pmmo_classes.registry.TabRegistry;
-import net.silvertide.pmmo_skill_books.registry.ItemPropertyRegistry;
 import org.slf4j.Logger;
 
+import java.nio.file.Path;
+
 @Mod(PMMOClasses.MOD_ID)
-public class PMMOClasses
-{
+public class PMMOClasses {
     public static final String MOD_ID = "pmmo_classes";
     public static final Logger LOGGER = LogUtils.getLogger();
+
+    // The folder inside the mod jar that holds the built-in datapack of original classes.
+    private static final String DEFAULT_CLASSES_PACK_PATH = "packs/default_classes";
+    private static final String DEFAULT_CLASSES_PACK_ID = "mod/" + MOD_ID + ":" + DEFAULT_CLASSES_PACK_PATH;
 
     public PMMOClasses() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ItemRegistry.register(modEventBus);
         TabRegistry.register(modEventBus);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SERVER_CONFIG);
+        ClassRegistries.register(modEventBus);
+        LootFunctionRegistry.register(modEventBus);
+        modEventBus.addListener(PMMOClasses::addDefaultClassesPack);
+        modEventBus.addListener(PMMOClasses::onCommonSetup);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC, String.format("%s-server.toml", MOD_ID));
     }
 
-    @Mod.EventBusSubscriber(modid = MOD_ID, bus= Mod.EventBusSubscriber.Bus.MOD, value= Dist.CLIENT)
-    public static class ClientEvents {
-        @SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent clientSetupEvent) {
-            clientSetupEvent.enqueueWork(() -> ItemProperties.register(ItemRegistry.CLASS_GRANT.get(), ItemPropertyRegistry.SKILL_GRANT_PROPERTY, (stack, level, entity, seed) -> ItemPropertyRegistry.getSkillGrantConfiguration(stack)));
-        }
-
-        @SubscribeEvent
-        public static void registerKeys(RegisterKeyMappingsEvent keyMappingsEvent) {
-            keyMappingsEvent.register(Keybindings.INSTANCE.useOpenManageClassesKey);
-        }
+    public static ResourceLocation id(String path) {
+        return new ResourceLocation(MOD_ID, path);
     }
 
-    public static ResourceLocation id(String location) {
-        return new ResourceLocation(MOD_ID, location);
+    private static void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(PacketHandler::register);
+    }
+
+    // The original classes ship as a datapack that is enabled by default and can be disabled like any other.
+    private static void addDefaultClassesPack(AddPackFindersEvent event) {
+        if (event.getPackType() != PackType.SERVER_DATA) return;
+
+        Path packRoot = ModList.get().getModFileById(MOD_ID).getFile().findResource(DEFAULT_CLASSES_PACK_PATH);
+        boolean alwaysActive = false;
+        boolean isBuiltIn = true;
+        Pack pack = Pack.readMetaAndCreate(DEFAULT_CLASSES_PACK_ID, Component.literal("PMMO Classes: Default Classes"), alwaysActive,
+                packId -> new PathPackResources(packId, packRoot, isBuiltIn), PackType.SERVER_DATA, Pack.Position.BOTTOM, PackSource.BUILT_IN);
+        if (pack == null) {
+            LOGGER.error("Could not read the built-in datapack at {}", DEFAULT_CLASSES_PACK_PATH);
+            return;
+        }
+        event.addRepositorySource(addPack -> addPack.accept(pack));
     }
 }

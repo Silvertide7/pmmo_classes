@@ -1,0 +1,10 @@
+{
+  "group": "pmmo_classes:mage",
+  "color": "purple",
+  "icon": "pmmo_classes:textures/classes/warlock.png",
+  "level_icons": {
+    "2": "pmmo_classes:textures/classes/warlock_2.png",
+    "3": "pmmo_classes:textures/classes/warlock_3.png",
+    "4": "pmmo_classes:textures/classes/warlock_4.png"
+  }
+}

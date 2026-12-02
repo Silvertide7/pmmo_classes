@@ -1,0 +1,10 @@
+{
+  "group": "pmmo_classes:priest",
+  "color": "yellow",
+  "icon": "pmmo_classes:textures/classes/paladin.png",
+  "level_icons": {
+    "2": "pmmo_classes:textures/classes/paladin_2.png",
+    "3": "pmmo_classes:textures/classes/paladin_3.png",
+    "4": "pmmo_classes:textures/classes/paladin_4.png"
+  }
+}

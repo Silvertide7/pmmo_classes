@@ -12,11 +12,12 @@ import java.util.List;
 public final class PMMOUtil {
     private PMMOUtil() {}
 
-    public static void deleteSkills(ServerPlayer serverPlayer, List<String> skillsToRemove) {
-        IDataStorage data = Core.get(LogicalSide.SERVER).getData();
-        skillsToRemove.forEach(skill -> {
-            data.setXpRaw(serverPlayer.getUUID(), skill, 0L);
-            data.getXpMap(serverPlayer.getUUID()).remove(skill);
+    /** Removes the skills from the player entirely, on the server and on their client. */
+    public static void deleteSkills(ServerPlayer serverPlayer, List<String> skills) {
+        IDataStorage pmmoData = Core.get(LogicalSide.SERVER).getData();
+        skills.forEach(skill -> {
+            pmmoData.setXpRaw(serverPlayer.getUUID(), skill, 0L);
+            pmmoData.getXpMap(serverPlayer.getUUID()).remove(skill);
             Networking.sendToClient(new CP_SyncData_ClearXp(skill), serverPlayer);
         });
     }
