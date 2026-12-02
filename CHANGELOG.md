@@ -8,7 +8,7 @@
 For pack makers:
 - Remove a single default class with a file at its path that holds only
   `{ "neoforge:conditions": [ { "type": "neoforge:false" } ] }`.
-- If two ascended classes share the same parents, the one with the last id now always wins.
+- If two ascended classes share the same parents, the one with the last id now always wins, and the log says which.
 
 For mod developers:
 - Listen to `ClassEvent.Gained`, `ClassEvent.Leveled` and `ClassEvent.Removed` (`Pre` or `Post`) on `NeoForge.EVENT_BUS`.

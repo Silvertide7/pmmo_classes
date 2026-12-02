@@ -277,7 +277,7 @@ the build if a test fails, and a "Registry loading errors" block in its output m
 is invalid. It leaves `run/world` and `run/server.properties` behind; delete them afterward. The
 screens and the creative tab have no tests and are checked in game.
 
-Version lives in `gradle.properties` as `mod_version` (`<mc>-<mod>`, e.g. `1.21.1-2.1.0`). `run/`
+Version lives in `gradle.properties` as `mod_version` (just the mod version, e.g. `2.1.0`). `run/`
 is the dev game directory and is gitignored.
 
 ## Releasing
@@ -299,8 +299,8 @@ posts to the test Discord webhook if one is set. The repo needs the secrets `CF_
 `PUBLISH_DRY_RUN=true DISCORD_WEBHOOK_URL=https://example.invalid ./gradlew publishCurseforge` shows
 what would be uploaded without sending anything.
 
-`mod_version` already includes the Minecraft version, so `publishMods` uses it as is for the
-CurseForge version and display name, unlike the other mods that prefix `minecraft_version`.
+`publishMods` prefixes `minecraft_version` for the CurseForge version and display name, like the
+other mods: `1.21.1-2.1.0` and `pmmo_classes-1.21.1-2.1.0`.
 
 `CHANGELOG.md` entries are short and plain: one line per player-facing change, a closing "Bug fixes."
 line instead of listing small fixes, and a brief "For pack makers" list for datapack or lang changes.
