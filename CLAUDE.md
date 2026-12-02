@@ -288,8 +288,8 @@ which calls `./gradlew publishMods` (modmuss50's mod-publish-plugin, configured 
 block of `build.gradle`): it uploads the jar to CurseForge project `1201414` (`project-mmo-classes`)
 with Project MMO and PMMO Skill Books as required dependencies, and posts to Discord.
 
-1. Bump `mod_version` in `gradle.properties` and update `CHANGELOG.md`; the whole file is the
-   release notes on CurseForge and Discord.
+1. Bump `mod_version` in `gradle.properties` and replace `CHANGELOG.md` with the new version's notes;
+   the whole file is the release notes on CurseForge and Discord, so it only ever holds the latest version.
 2. Commit and push.
 3. On GitHub, draft a release on a new tag (e.g. `v1.21.1-2.1.0`) targeting this branch and publish it.
 
