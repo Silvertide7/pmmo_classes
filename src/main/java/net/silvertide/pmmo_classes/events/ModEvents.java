@@ -1,9 +1,12 @@
 package net.silvertide.pmmo_classes.events;
 
-import harmonised.pmmo.api.APIUtils;
 import harmonised.pmmo.core.Core;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.silvertide.pmmo_classes.api.ClassEvent;
+import net.silvertide.pmmo_classes.data.IClassSkill;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -19,9 +22,11 @@ import net.silvertide.pmmo_skill_books.events.custom.SkillGrantEvent;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Mod.EventBusSubscriber(modid = PMMOClasses.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ModEvents {
+    private static final long NOT_A_LEVEL = -1;
 
     @SubscribeEvent
     public static void onServerAboutToStart(ServerAboutToStartEvent event) {
@@ -43,25 +48,39 @@ public class ModEvents {
     }
 
     // Every PMMO Skill Books item, not only insignias, has to follow the class rules when it grants a class skill.
-    // Cancelling keeps the item and the player's experience levels.
-    @SubscribeEvent
+    // Cancelling keeps the item and the player's experience levels. This runs last, so ClassEvent.Gained.Pre and
+    // ClassEvent.Leveled.Pre only fire for grants no other mod has already stopped.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onSkillGrantPre(SkillGrantEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer serverPlayer)) return;
         String skill = event.getSkill();
-        if (ClassUtil.getClassSkill(serverPlayer.level().registryAccess(), skill).isEmpty()) return;
+        Optional<IClassSkill> grantedClass = ClassUtil.getClassSkill(serverPlayer.level().registryAccess(), skill);
+        if (grantedClass.isEmpty()) return;
 
         // The rules judge the level the class would end up at. Raw xp could land on any level, so it is never allowed.
         PlayerClassProfile classProfile = new PlayerClassProfile(serverPlayer);
-        AddClassSkillResult result = switch (event.getApplicationType()) {
-            case SET -> classProfile.canAddClassSkill(skill, event.getApplicationValue());
-            case LEVEL -> classProfile.canAddClassSkill(skill, APIUtils.getLevel(skill, serverPlayer) + event.getApplicationValue());
-            case XP -> AddClassSkillResult.refused("fall_through");
+        long heldLevel = classProfile.getLevel(grantedClass.get());
+        long resultingLevel = switch (event.getApplicationType()) {
+            case SET -> event.getApplicationValue();
+            case LEVEL -> heldLevel + event.getApplicationValue();
+            case XP -> NOT_A_LEVEL;
         };
+        AddClassSkillResult result = resultingLevel == NOT_A_LEVEL
+                ? AddClassSkillResult.refused("fall_through")
+                : classProfile.canAddClassSkill(skill, resultingLevel);
 
         if (!result.success()) {
             event.setCanceled(true);
             boolean showAboveHotbar = true;
             serverPlayer.displayClientMessage(result.message(), showAboveHotbar);
+            return;
+        }
+
+        ClassEvent classEvent = heldLevel > 0
+                ? new ClassEvent.Leveled.Pre(serverPlayer, grantedClass.get(), heldLevel, resultingLevel)
+                : new ClassEvent.Gained.Pre(serverPlayer, grantedClass.get(), resultingLevel);
+        if (MinecraftForge.EVENT_BUS.post(classEvent)) {
+            event.setCanceled(true);
         }
     }
 
@@ -71,6 +90,14 @@ public class ModEvents {
 
         ClassUtil.getClassSkill(serverPlayer.level().registryAccess(), event.getSkill()).ifPresent(grantedClass -> {
             PlayerClassProfile classProfile = new PlayerClassProfile(serverPlayer);
+            long newLevel = classProfile.getLevel(grantedClass);
+            // The rules only let a grant raise a class by exactly one level, from nothing for a new class.
+            long oldLevel = newLevel - 1;
+            ClassEvent classEvent = oldLevel > 0
+                    ? new ClassEvent.Leveled.Post(serverPlayer, grantedClass, oldLevel, newLevel)
+                    : new ClassEvent.Gained.Post(serverPlayer, grantedClass, newLevel);
+            MinecraftForge.EVENT_BUS.post(classEvent);
+
             classProfile.updateAscendedClass(serverPlayer);
 
             // A new subclass replaces the one the player held for the same primary class.

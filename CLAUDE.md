@@ -184,6 +184,27 @@ Ascended (`updateAscendedClass`):
   for that pair, it is set to level 1. Any other ascended class the player holds is removed, and
   all of them are if `ascendedClassesActive` is false.
 
+## Class events (public API)
+
+`api/ClassEvent` is the one supported way for other mods to follow or stop class changes. It fires on
+`MinecraftForge.EVENT_BUS`, server side only, in three kinds, each with a cancellable `Pre` (before
+the change; cancelling stops it) and a `Post` (after it happened):
+
+- `ClassEvent.Gained` — a class the player did not hold, with its level. Fired for item grants
+  (`ModEvents.onSkillGrantPre`/`Post`) and for automatic ascended grants (`updateAscendedClass`).
+- `ClassEvent.Leveled` — a held primary class going from `oldLevel` to `newLevel` through an item.
+- `ClassEvent.Removed` — a class lost, with its level and a `Reason`: `PLAYER_REMOVED` (manage
+  screen), `REPLACED` (new subclass or ascended class), `RULES` (no longer allowed; cancelling leaves
+  the player outside the rules until the next login check).
+
+Every removal goes through `PlayerClassProfile.removeClasses`, which is all or nothing: classes that
+go together (a primary and its subclass) are kept together if any `Removed.Pre` is cancelled. The
+grant check in `onSkillGrantPre` runs at `EventPriority.LOWEST` so the class `Pre` events only fire for
+grants no other listener has already stopped. `onSkillGrantPost` reports the old level as new level
+minus one, which the rules guarantee. Level-0 class skills purged at login fire no events, since they
+were never really held. Any new code that changes class skills should go through these paths so the
+events stay complete.
+
 ## Flows
 
 **Using any grant item** (server): Skill Books runs the grant and fires the cancellable
@@ -203,12 +224,12 @@ primaries (lowest level first), orphaned or duplicate subclasses, and re-evaluat
 datapack changes on existing players.
 
 **Removing a class**: key `O` opens `ManageClassesScreen` → delete button →
-`DeleteConfirmationScreen` → `SB_RemoveClassSkill(skill)` to the server. The server asks its own
-profile what is lost (`getClassesLostWith`), calls `PMMOUtil.deleteSkills`, and replies with
-`CB_ClassRemoved` so the open screen rebuilds its cards.
+`DeleteConfirmationScreen` → `SB_RemoveClassSkill(skill)` to the server. The server calls
+`PlayerClassProfile.giveUpPrimaryClass`, which removes what `getClassesLostWith` lists (firing
+`ClassEvent.Removed`), and replies with `CB_ClassRemoved` so the open screen rebuilds its cards.
 
 `PMMOUtil.deleteSkills` is the only way skills are removed: set xp to 0, remove the map entry, send
-PMMO's clear-xp packet.
+PMMO's clear-xp packet. Outside the login purge, only `PlayerClassProfile.removeClasses` calls it.
 
 ## Layout
 
@@ -232,8 +253,9 @@ PMMO's clear-xp packet.
 - `gui/` — hand-drawn screens (blits from `textures/gui/*.png`, manual hover/click handling) and
   their helper `GUIUtil`. Client only.
 - `utils/` — `ClassUtil` (skill ↔ class lookups, display names), `PMMOUtil`, `SkillBooksUtil`.
-- `gametest/ClassRulesGameTest` — tests for the rules, the grant check, generated insignias and the
-  loot function.
+- `api/ClassEvent` — the class events other mods listen to.
+- `gametest/ClassRulesGameTest` — tests for the rules, the grant check, generated insignias, the
+  loot function and the class events.
 
 Server-side code must not reference `gui/` or `net.minecraft.client`; the mod runs on dedicated
 servers.

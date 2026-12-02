@@ -13,6 +13,7 @@ Requires PMMO Skill Books 1.20.1-3.0.0+.
 - Ascended classes can't be granted by items anymore.
 - Class names show in each player's language.
 - Level requirement configs are no longer capped at 4.
+- New class gained, leveled and removed events (`ClassEvent`) so other mods can react to class changes or stop them.
 - Bug fixes.
 
 For pack makers:
