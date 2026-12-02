@@ -16,12 +16,12 @@ public record PrimaryClassSkill(ResourceLocation id, Definition definition) impl
     /**
      * The contents of a class datapack file.
      *
-     * @param group            the id of the group whose insignias grant this class
-     * @param icon             the texture shown on the manage classes screen
-     * @param levelIcons       textures that replace the icon from a given class level upward
-     * @param subclassInsignia the item that grants this class's subclasses, if it should have one
+     * @param group      the id of the group that decides which items grant this class
+     * @param color      the color of this class's items unless an insignia sets its own: a PMMO Skill Books color name or a hex color like "#c77dff"
+     * @param icon       the texture shown on the manage classes screen
+     * @param levelIcons textures that replace the icon from a given class level upward
      */
-    public record Definition(ResourceLocation group, Optional<ResourceLocation> icon, Map<Integer, ResourceLocation> levelIcons, Optional<Insignia> subclassInsignia) {
+    public record Definition(ResourceLocation group, Optional<String> color, Optional<ResourceLocation> icon, Map<Integer, ResourceLocation> levelIcons) {
         // JSON object keys are always strings, so a level written as "2" has to be read back as a number.
         private static final Codec<Integer> LEVEL_AS_JSON_KEY = Codec.STRING.comapFlatMap(key -> {
             try {
@@ -33,9 +33,9 @@ public record PrimaryClassSkill(ResourceLocation id, Definition definition) impl
 
         public static final Codec<Definition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("group").forGetter(Definition::group),
+                Codec.STRING.optionalFieldOf("color").forGetter(Definition::color),
                 ResourceLocation.CODEC.optionalFieldOf("icon").forGetter(Definition::icon),
-                Codec.unboundedMap(LEVEL_AS_JSON_KEY, ResourceLocation.CODEC).optionalFieldOf("level_icons", Map.of()).forGetter(Definition::levelIcons),
-                Insignia.CODEC.optionalFieldOf("subclass_insignia").forGetter(Definition::subclassInsignia)
+                Codec.unboundedMap(LEVEL_AS_JSON_KEY, ResourceLocation.CODEC).optionalFieldOf("level_icons", Map.of()).forGetter(Definition::levelIcons)
         ).apply(instance, Definition::new));
     }
 

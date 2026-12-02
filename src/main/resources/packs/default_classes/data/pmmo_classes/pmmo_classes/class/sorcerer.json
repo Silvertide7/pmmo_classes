@@ -1,14 +1,10 @@
 {
   "group": "pmmo_classes:mage",
+  "color": "pink",
   "icon": "pmmo_classes:textures/classes/sorcerer.png",
   "level_icons": {
     "2": "pmmo_classes:textures/classes/sorcerer_2.png",
     "3": "pmmo_classes:textures/classes/sorcerer_3.png",
     "4": "pmmo_classes:textures/classes/sorcerer_4.png"
-  },
-  "subclass_insignia": {
-    "name": "pmmo_classes.insignia.plain.sorcerer",
-    "color": "pink",
-    "experience_cost": 30
   }
 }

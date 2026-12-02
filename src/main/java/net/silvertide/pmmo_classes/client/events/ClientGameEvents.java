@@ -10,12 +10,16 @@ import net.silvertide.pmmo_classes.client.keybindings.Keybindings;
 import net.silvertide.pmmo_classes.gui.ManageClassesScreen;
 
 @EventBusSubscriber(modid = PMMOClasses.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
-public class ClientForgeEvents {
+public final class ClientGameEvents {
+    private ClientGameEvents() {}
+
     @SubscribeEvent
-    public static void clientTick(ClientTickEvent.Pre clientTickEvent) {
-        if(Minecraft.getInstance().player == null) return;
-        if(Keybindings.INSTANCE.useOpenManageClassesKey.consumeClick()) {
-            Minecraft.getInstance().setScreen(new ManageClassesScreen());
+    public static void onClientTick(ClientTickEvent.Pre event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) return;
+
+        if (Keybindings.INSTANCE.openManageClassesKey.consumeClick()) {
+            minecraft.setScreen(new ManageClassesScreen());
         }
     }
 }

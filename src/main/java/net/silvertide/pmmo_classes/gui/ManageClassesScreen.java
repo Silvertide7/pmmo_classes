@@ -187,7 +187,7 @@ public class ManageClassesScreen extends Screen {
     // The key that opens the screen also closes it.
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == Keybindings.INSTANCE.useOpenManageClassesKey.getKey().getValue()) {
+        if (keyCode == Keybindings.INSTANCE.openManageClassesKey.getKey().getValue()) {
             onClose();
             return true;
         }

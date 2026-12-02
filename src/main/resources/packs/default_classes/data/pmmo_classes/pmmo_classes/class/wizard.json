@@ -1,14 +1,10 @@
 {
   "group": "pmmo_classes:mage",
+  "color": "light_blue",
   "icon": "pmmo_classes:textures/classes/wizard.png",
   "level_icons": {
     "2": "pmmo_classes:textures/classes/wizard_2.png",
     "3": "pmmo_classes:textures/classes/wizard_3.png",
     "4": "pmmo_classes:textures/classes/wizard_4.png"
-  },
-  "subclass_insignia": {
-    "name": "pmmo_classes.insignia.plain.wizard",
-    "color": "light_blue",
-    "experience_cost": 30
   }
 }

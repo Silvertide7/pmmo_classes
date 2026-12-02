@@ -9,7 +9,9 @@ import net.silvertide.pmmo_classes.network.client_packets.CB_ClassRemoved;
 import net.silvertide.pmmo_classes.network.server_packets.SB_RemoveClassSkill;
 
 @EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD, modid = PMMOClasses.MOD_ID)
-public class Networking {
+public final class Networking {
+    private Networking() {}
+
     @SubscribeEvent
     public static void registerMessages(RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar(PMMOClasses.MOD_ID);

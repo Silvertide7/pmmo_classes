@@ -4,15 +4,16 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.silvertide.pmmo_classes.utils.ClassUtil;
 import net.silvertide.pmmo_skill_books.data.Color;
+import net.silvertide.pmmo_skill_books.data.EnumNames;
 import net.silvertide.pmmo_skill_books.data.Rank;
 import net.silvertide.pmmo_skill_books.data.TextureType;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -23,52 +24,53 @@ import java.util.stream.Stream;
 public final class ClassDatapackValidator {
     private ClassDatapackValidator() {}
 
-    // The colours PMMO Skill Books has item textures for. Plain insignias exist in every colour.
-    private static final Set<String> RANKED_INSIGNIA_COLORS = Set.of("teal", "white", "red", "purple");
-    private static final Set<String> SKILL_BOOK_COLORS = Set.of("green", "blue", "black", "purple");
+    private static final Pattern HEX_COLOR = Pattern.compile("#[0-9a-fA-F]{6}");
 
     /** One sentence per problem. Empty when the loaded datapacks are consistent. */
     public static List<String> findProblems(HolderLookup.Provider registries) {
         List<String> problems = new ArrayList<>();
-        checkInsignias(registries, problems);
+        checkItemLooks(registries, problems);
         checkReferences(registries, problems);
         checkSkillNamesAreUnique(registries, problems);
         return problems;
     }
 
-    private static void checkInsignias(HolderLookup.Provider registries, List<String> problems) {
-        ClassUtil.groups(registries).forEach(group ->
-                group.value().insignias().forEach(insignia -> checkInsignia("group " + group.key().location(), insignia, problems)));
-
+    // PMMO Skill Books quietly shows a different look for values it does not know, so point them out here.
+    private static void checkItemLooks(HolderLookup.Provider registries, List<String> problems) {
         ClassUtil.primaryClasses(registries).forEach(primaryClass ->
-                primaryClass.definition().subclassInsignia().ifPresent(insignia -> checkInsignia("class " + primaryClass.id(), insignia, problems)));
+                checkColor("Class " + primaryClass.id(), primaryClass.definition().color(), problems));
+
+        ClassUtil.groups(registries).forEach(group -> {
+            String owner = "group " + group.key().location();
+            checkLadder(owner, "class_insignias", group.value().classInsignias(), problems);
+            checkLadder(owner, "group_insignias", group.value().groupInsignias(), problems);
+            group.value().subclassInsignia().ifPresent(insignia -> checkInsignia(owner + " subclass_insignia", insignia, problems));
+        });
     }
 
-    // Skill Books quietly shows a blue plain skill book for values it does not know, so point them out here.
-    private static void checkInsignia(String owner, Insignia insignia, List<String> problems) {
-        String insigniaLabel = "Insignia \"" + insignia.name() + "\" of " + owner;
-        boolean isKnownColor = isEnumValue(Color.class, insignia.color());
-
-        if (!isKnownColor) {
-            problems.add(insigniaLabel + " has the unknown color \"" + insignia.color() + "\".");
-        }
-        if (!isEnumValue(Rank.class, insignia.rank())) {
-            problems.add(insigniaLabel + " has the unknown rank \"" + insignia.rank() + "\".");
-        }
-        if (!isEnumValue(TextureType.class, insignia.textureType())) {
-            problems.add(insigniaLabel + " has the unknown texture_type \"" + insignia.textureType() + "\".");
-        }
-        if (isKnownColor && !hasTexture(insignia)) {
-            problems.add(insigniaLabel + " uses a color, rank and texture_type that PMMO Skill Books has no texture for, so it will show a different one.");
+    private static void checkLadder(String owner, String listName, List<Insignia> insignias, List<String> problems) {
+        Set<Integer> levelsSeen = new HashSet<>();
+        for (Insignia insignia : insignias) {
+            checkInsignia(owner + " " + listName + " level " + insignia.level(), insignia, problems);
+            if (!levelsSeen.add(insignia.level())) {
+                problems.add("The " + listName + " of " + owner + " has level " + insignia.level() + " twice; loot tables only ever get the first.");
+            }
         }
     }
 
-    private static boolean hasTexture(Insignia insignia) {
-        String color = insignia.color().toLowerCase(Locale.ROOT);
-        if (insignia.textureType().equalsIgnoreCase(TextureType.SKILLBOOK.name())) {
-            return SKILL_BOOK_COLORS.contains(color);
+    private static void checkInsignia(String label, Insignia insignia, List<String> problems) {
+        checkColor("Insignia " + label, insignia.color(), problems);
+        if (EnumNames.parse(Rank.class, insignia.rank()).isEmpty()) {
+            problems.add("Insignia " + label + " has the unknown rank \"" + insignia.rank() + "\".");
         }
-        return insignia.rank().equalsIgnoreCase(Rank.PLAIN.name()) || RANKED_INSIGNIA_COLORS.contains(color);
+        if (EnumNames.parse(TextureType.class, insignia.textureType()).isEmpty()) {
+            problems.add("Insignia " + label + " has the unknown texture_type \"" + insignia.textureType() + "\".");
+        }
+    }
+
+    private static void checkColor(String label, Optional<String> color, List<String> problems) {
+        color.filter(value -> !HEX_COLOR.matcher(value).matches() && EnumNames.parse(Color.class, value).isEmpty())
+                .ifPresent(value -> problems.add(label + " has the color \"" + value + "\", which is neither a PMMO Skill Books color name nor a hex color like \"#c77dff\"."));
     }
 
     private static void checkReferences(HolderLookup.Provider registries, List<String> problems) {
@@ -77,7 +79,7 @@ public final class ClassDatapackValidator {
 
         ClassUtil.primaryClasses(registries)
                 .filter(primaryClass -> !groupIds.contains(primaryClass.definition().group()))
-                .forEach(primaryClass -> problems.add("Class " + primaryClass.id() + " uses the unknown group " + primaryClass.definition().group() + ", so no insignia grants it."));
+                .forEach(primaryClass -> problems.add("Class " + primaryClass.id() + " uses the unknown group " + primaryClass.definition().group() + ", so no item grants it."));
 
         ClassUtil.subClasses(registries)
                 .filter(subClass -> !primaryClassIds.contains(subClass.parent()))
@@ -105,9 +107,5 @@ public final class ClassDatapackValidator {
                 problems.add("The skill name \"" + classSkill.getSkillName() + "\" is used by more than one class (" + classSkill.id() + " is one of them); only one will be recognised.");
             }
         });
-    }
-
-    private static <E extends Enum<E>> boolean isEnumValue(Class<E> enumClass, String name) {
-        return Arrays.stream(enumClass.getEnumConstants()).anyMatch(value -> value.name().equalsIgnoreCase(name));
     }
 }

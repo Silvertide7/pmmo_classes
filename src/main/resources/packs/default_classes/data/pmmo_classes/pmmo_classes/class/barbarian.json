@@ -1,14 +1,10 @@
 {
   "group": "pmmo_classes:warrior",
+  "color": "orange",
   "icon": "pmmo_classes:textures/classes/barbarian.png",
   "level_icons": {
     "2": "pmmo_classes:textures/classes/barbarian_2.png",
     "3": "pmmo_classes:textures/classes/barbarian_3.png",
     "4": "pmmo_classes:textures/classes/barbarian_4.png"
-  },
-  "subclass_insignia": {
-    "name": "pmmo_classes.insignia.plain.barbarian",
-    "color": "orange",
-    "experience_cost": 30
   }
 }

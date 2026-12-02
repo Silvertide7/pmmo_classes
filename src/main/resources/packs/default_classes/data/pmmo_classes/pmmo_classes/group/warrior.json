@@ -1,28 +1,57 @@
 {
-  "insignias": [
+  "class_insignias": [
     {
-      "name": "pmmo_classes.insignia.iron.warrior",
+      "name": "pmmo_classes.insignia.iron",
+      "level": 1,
+      "rank": "iron",
+      "experience_cost": 20
+    },
+    {
+      "name": "pmmo_classes.insignia.gold",
+      "level": 2,
+      "rank": "gold",
+      "experience_cost": 25
+    },
+    {
+      "name": "pmmo_classes.insignia.emerald",
+      "level": 3,
+      "rank": "emerald",
+      "experience_cost": 30
+    },
+    {
+      "name": "pmmo_classes.insignia.diamond",
+      "level": 4,
+      "rank": "diamond",
+      "experience_cost": 40
+    }
+  ],
+  "subclass_insignia": {
+    "experience_cost": 30
+  },
+  "group_insignias": [
+    {
+      "name": "pmmo_classes.insignia.group.iron",
       "level": 1,
       "color": "red",
       "rank": "iron",
       "experience_cost": 20
     },
     {
-      "name": "pmmo_classes.insignia.gold.warrior",
+      "name": "pmmo_classes.insignia.group.gold",
       "level": 2,
       "color": "red",
       "rank": "gold",
       "experience_cost": 25
     },
     {
-      "name": "pmmo_classes.insignia.emerald.warrior",
+      "name": "pmmo_classes.insignia.group.emerald",
       "level": 3,
       "color": "red",
       "rank": "emerald",
       "experience_cost": 30
     },
     {
-      "name": "pmmo_classes.insignia.diamond.warrior",
+      "name": "pmmo_classes.insignia.group.diamond",
       "level": 4,
       "color": "red",
       "rank": "diamond",

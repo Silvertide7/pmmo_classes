@@ -45,6 +45,10 @@ public final class ClassUtil {
         return findBySkill(primaryClasses(registries), skill);
     }
 
+    public static Optional<PrimaryClassSkill> getPrimaryClass(HolderLookup.Provider registries, ResourceLocation classId) {
+        return primaryClasses(registries).filter(primaryClass -> primaryClass.id().equals(classId)).findFirst();
+    }
+
     public static Optional<SubClassSkill> getSubClass(HolderLookup.Provider registries, String skill) {
         return findBySkill(subClasses(registries), skill);
     }
@@ -70,11 +74,19 @@ public final class ClassUtil {
      * name in title case ("storm_herald" becomes "Storm Herald"), so a class works without a resource pack.
      */
     public static Component skillDisplayName(String skill) {
-        String titleCaseSkill = Arrays.stream(skill.split("[_/]"))
+        return Component.translatableWithFallback("pmmo." + skill, toTitleCase(skill));
+    }
+
+    /** A group's name from "pmmo_classes.group.&lt;name&gt;", falling back to the name in title case. */
+    public static Component groupDisplayName(ResourceLocation groupId) {
+        return Component.translatableWithFallback("pmmo_classes.group." + groupId.getPath(), toTitleCase(groupId.getPath()));
+    }
+
+    private static String toTitleCase(String name) {
+        return Arrays.stream(name.split("[_/]"))
                 .filter(word -> !word.isEmpty())
                 .map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1))
                 .collect(Collectors.joining(" "));
-        return Component.translatableWithFallback("pmmo." + skill, titleCaseSkill);
     }
 
     // ponytail: every lookup is a linear scan of a registry, add a skill -> class cache if packs reach thousands of classes.

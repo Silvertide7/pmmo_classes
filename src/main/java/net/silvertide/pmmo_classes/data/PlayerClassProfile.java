@@ -126,7 +126,8 @@ public class PlayerClassProfile {
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Whether the player may have the class skill set to the level.
+     * Whether the player may have the class skill set to the level. Ascended classes are only ever
+     * granted by {@link #updateAscendedClass}, so they are always refused here.
      *
      * @param level the level the skill would end up at, not the number of levels gained
      */
@@ -141,18 +142,13 @@ public class PlayerClassProfile {
             return canAddSubClass(subClass.get(), level);
         }
 
-        Optional<AscendedClassSkill> ascendedClassToAdd = ClassUtil.getAscendedClass(registries, skill);
-        if (ascendedClassToAdd.isPresent()) {
-            return canAddAscendedClass(ascendedClassToAdd.get(), level);
-        }
-
-        return AddClassSkillResult.failure("fall_through");
+        return AddClassSkillResult.refused("fall_through");
     }
 
     private AddClassSkillResult canAddPrimaryClass(PrimaryClassSkill primaryClass, long level) {
         int maxLevel = ServerConfig.MAX_LEVEL_ALLOWED.get();
         if (level > maxLevel) {
-            return AddClassSkillResult.failure("above_max_level", maxLevel);
+            return AddClassSkillResult.refused("above_max_level", maxLevel);
         }
 
         // A class the player already holds can only go up one level at a time.
@@ -160,39 +156,39 @@ public class PlayerClassProfile {
         if (heldExperience != null) {
             long heldLevel = levelOf(heldExperience);
             if (level == heldLevel + 1) {
-                return AddClassSkillResult.success("primary_success", primaryClass.getDisplayName(), level);
+                return AddClassSkillResult.allowed();
             }
             if (heldLevel == maxLevel) {
-                return AddClassSkillResult.failure("max_level_reached", primaryClass.getDisplayName());
+                return AddClassSkillResult.refused("max_level_reached", primaryClass.getDisplayName());
             }
-            return AddClassSkillResult.failure("invalid_level", primaryClass.getDisplayName(), heldLevel + 1);
+            return AddClassSkillResult.refused("invalid_level", primaryClass.getDisplayName(), heldLevel + 1);
         }
 
         // From here on this is a class the player does not hold yet.
         if (primaryClasses.size() >= ServerConfig.NUM_CLASSES_ALLOWED.get()) {
-            return AddClassSkillResult.failure("class_capacity_reached");
+            return AddClassSkillResult.refused("class_capacity_reached");
         }
 
         int secondClassLevelRequirement = ServerConfig.SECOND_CLASS_LEVEL_REQ.get();
         for (Map.Entry<PrimaryClassSkill, Experience> heldClass : primaryClasses.entrySet()) {
             if (levelOf(heldClass.getValue()) < secondClassLevelRequirement) {
-                return AddClassSkillResult.failure("below_level_req", secondClassLevelRequirement, heldClass.getKey().getDisplayName());
+                return AddClassSkillResult.refused("below_level_req", secondClassLevelRequirement, heldClass.getKey().getDisplayName());
             }
         }
 
         if (level != 1) {
-            return AddClassSkillResult.failure("level_one_req", primaryClass.getDisplayName());
+            return AddClassSkillResult.refused("level_one_req", primaryClass.getDisplayName());
         }
 
-        return AddClassSkillResult.success("primary_success", primaryClass.getDisplayName(), level);
+        return AddClassSkillResult.allowed();
     }
 
     private AddClassSkillResult canAddSubClass(SubClassSkill subClass, long level) {
         if (level != 1) {
-            return AddClassSkillResult.failure("fall_through");
+            return AddClassSkillResult.refused("fall_through");
         }
         if (subClasses.containsKey(subClass)) {
-            return AddClassSkillResult.failure("duplicate_subclass", subClass.getDisplayName());
+            return AddClassSkillResult.refused("duplicate_subclass", subClass.getDisplayName());
         }
 
         Component parentName = ClassUtil.skillDisplayName(subClass.parent().getPath());
@@ -202,26 +198,16 @@ public class PlayerClassProfile {
                 .findFirst();
 
         if (parentExperience.isEmpty()) {
-            return AddClassSkillResult.failure("no_parent_class", parentName, subClass.getDisplayName());
+            return AddClassSkillResult.refused("no_parent_class", parentName, subClass.getDisplayName());
         }
 
         int subClassLevelRequirement = ServerConfig.SUB_CLASS_LEVEL_REQ.get();
         if (levelOf(parentExperience.get()) < subClassLevelRequirement) {
-            return AddClassSkillResult.failure("sub_level_req_not_met", parentName, subClassLevelRequirement, subClass.getDisplayName());
+            return AddClassSkillResult.refused("sub_level_req_not_met", parentName, subClassLevelRequirement, subClass.getDisplayName());
         }
 
         // Holding a different subclass of the same parent is allowed here: removeInvalidSubClasses replaces it after the grant.
-        return AddClassSkillResult.success("sub_success", parentName, subClass.getDisplayName());
-    }
-
-    private AddClassSkillResult canAddAscendedClass(AscendedClassSkill ascendedClassToAdd, long level) {
-        if (level != 1) {
-            return AddClassSkillResult.failure("fall_through");
-        }
-        if (ascendedClass != null) {
-            return AddClassSkillResult.failure("only_one_ascended_class");
-        }
-        return AddClassSkillResult.success("ascended_success", ascendedClassToAdd.getDisplayName());
+        return AddClassSkillResult.allowed();
     }
 
     // ---------------------------------------------------------------------------------------------

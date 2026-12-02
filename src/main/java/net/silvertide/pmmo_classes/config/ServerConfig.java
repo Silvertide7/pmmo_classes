@@ -2,7 +2,9 @@ package net.silvertide.pmmo_classes.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-public class ServerConfig {
+public final class ServerConfig {
+    private ServerConfig() {}
+
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.ConfigValue<Integer> NUM_CLASSES_ALLOWED;
@@ -41,7 +43,7 @@ public class ServerConfig {
 
         BUILDER.push("Ascended Classes");
         BUILDER.comment("Ascended classes are classes that are granted to the player based on the two other classes they obtain.");
-        BUILDER.comment("Those two classes determine which unique ascended class you get. ");
+        BUILDER.comment("Those two classes determine which unique ascended class you get.");
         BUILDER.comment("If ascended classes should be granted to the player.");
         ASCENDED_CLASSES_ACTIVE = BUILDER.worldRestart().define("ascendedClassesActive", true);
 

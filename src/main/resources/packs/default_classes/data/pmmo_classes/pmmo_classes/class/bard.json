@@ -1,14 +1,10 @@
 {
   "group": "pmmo_classes:expert",
+  "color": "light_purple",
   "icon": "pmmo_classes:textures/classes/bard.png",
   "level_icons": {
     "2": "pmmo_classes:textures/classes/bard_2.png",
     "3": "pmmo_classes:textures/classes/bard_3.png",
     "4": "pmmo_classes:textures/classes/bard_4.png"
-  },
-  "subclass_insignia": {
-    "name": "pmmo_classes.insignia.plain.bard",
-    "color": "light_purple",
-    "experience_cost": 30
   }
 }

@@ -16,7 +16,7 @@ attachments, or saved data. A player "is a level 3 wizard" when their PMMO xp ma
 
 This mod only adds two things on top of those skills:
 
-1. **Items** that grant class skills (insignias), gated by class rules.
+1. **Items** that grant class skills (insignias), generated from the datapacks and gated by class rules.
 2. **Restrictions** that keep a player's set of class skills valid, plus a screen to drop a class.
 
 What a class actually *does* (perks, requirements, bonuses, the skill's colour and max level) is
@@ -26,10 +26,13 @@ left to PMMO's own datapack config keyed on the skill name. Nothing in this repo
 
 - `harmonised.pmmo` (Project MMO): `Core.get(side).getData()` for the xp map, `APIUtils.setLevel`,
   and PMMO's own `CP_SyncData_ClearXp` packet to tell the client a skill is gone.
-- `net.silvertide.pmmo_skill_books` (PMMO Skill Books): `ClassGrantItem` extends its
-  `SkillGrantItem`; item data components (`DataComponentUtil.addSkillGrantData`), the model predicate
-  (`ItemPropertyRegistry`), the item textures, the skill choice screen, and `SkillGrantEvent.Post`
-  all come from there.
+- `net.silvertide.pmmo_skill_books` (PMMO Skill Books, 3.0+): `ClassGrantItem` extends its
+  `SkillGrantItem`. The item data (`data.SkillGrantData`), the model property
+  (`client.SkillGrantModelProperty`), the tinted item textures, the scrolling skill choice screen,
+  the grant itself, and `SkillGrantEvent.Pre`/`Post` all come from there. Skill Books only registers
+  the model property and tint for its own item, so `PMMOClasses.ClientEvents` registers both for
+  `class_grant`, and `models/item/class_grant.json` is a copy of its `skill_grant.json` (model
+  overrides are not inherited from a parent model).
 
 Both are pulled from cursemaven by file id in `gradle.properties` (`project_mmo_version`,
 `pmmo_skill_books_version`). Their sources are not in this repo. Skill Books is the same author's
@@ -42,24 +45,34 @@ Registry keys and registration are in `registry/ClassRegistries`; lookups by ski
 between files are plain ids, resolved at use, so a pack can extend another pack's classes.
 Datapack registries load once per world: changes need a world restart, not `/reload`.
 
-`group/<name>.json` — a set of primary classes that share insignias:
+`group/<name>.json` — a set of primary classes that share how their items are generated. Every
+key is optional:
 
 ```json
 {
-  "insignias": [
-    { "name": "pmmo_classes.insignia.iron.warrior", "level": 1, "color": "red", "rank": "iron", "experience_cost": 20 }
-  ]
+  "class_insignias": [
+    { "name": "pmmo_classes.insignia.iron", "level": 1, "rank": "iron", "experience_cost": 20 },
+    { "name": "pmmo_classes.insignia.gold", "level": 2, "rank": "gold", "experience_cost": 25 }
+  ],
+  "subclass_insignia": { "experience_cost": 30 },
+  "group_insignias": [ { "level": 1, "rank": "iron", "color": "#a52633" } ]
 }
 ```
+
+- `class_insignias`: a ladder. Every class in the group gets one item per entry, offering only that
+  class.
+- `subclass_insignia`: every class in the group that has subclasses gets one item offering exactly
+  its subclasses.
+- `group_insignias`: one item per entry offering every class in the group (the player picks).
 
 `class/<name>.json` — a primary class:
 
 ```json
 {
   "group": "pmmo_classes:warrior",
+  "color": "red",
   "icon": "pmmo_classes:textures/classes/fighter.png",
-  "level_icons": { "2": "pmmo_classes:textures/classes/fighter_2.png" },
-  "subclass_insignia": { "name": "pmmo_classes.insignia.plain.fighter", "color": "red", "experience_cost": 30 }
+  "level_icons": { "2": "pmmo_classes:textures/classes/fighter_2.png" }
 }
 ```
 
@@ -69,10 +82,16 @@ Datapack registries load once per world: changes need a world restart, not `/rel
 
 Notes:
 
-- An **insignia** (`data/Insignia`) is one generated grant item. `name` is a translation key or
-  plain text. `color`, `rank` (default `plain`) and `texture_type` (default `insignia`) are Skill
-  Books enum names and only pick the item texture, so several levels can share a texture and differ
-  by name. `level` defaults to 1, `experience_cost` to 0.
+- An **insignia** (`data/Insignia`) is how one generated item looks and what it costs; which classes
+  it offers comes from the list it is in. Every generated item *sets* the chosen class to `level`
+  (default 1). `rank` (default `plain`) and `texture_type` (default `insignia`, or `skillbook`) are
+  Skill Books enum names. `color` is a Skill Books color name or a hex like `"#c77dff"`; it falls
+  back to the class's `color`, then blue. `experience_cost` defaults to 0.
+- `name` is a translation key or plain text with `%1$s` = the class (or group) name and `%2$s` = the
+  level. It is stored as the vanilla `minecraft:item_name` component, so it translates on each
+  client. Defaults: `pmmo_classes.insignia.level` ("Level %2$s %1$s Insignia") for ladders,
+  `pmmo_classes.insignia.subclass` for subclass insignias. Group names come from
+  `pmmo_classes.group.<name>`, falling back to the name in title case.
 - `icon` and `level_icons` are full texture paths from any resource pack or mod. The manage screen
   draws the highest `level_icons` entry at or below the class level, else `icon`, else nothing. Any
   size works; it is scaled into a 21x21 slot.
@@ -80,18 +99,32 @@ Notes:
   earns nothing.
 - Textures and names (`pmmo.<skill>` lang keys) come from resource packs, not datapacks. A class
   with no lang entry shows a prettified skill name.
-- Skill Books only ships ranked insignia models for teal, white, red and purple, and ranked books
-  for green, blue, black and purple. Other colour/rank mixes fall through to a neighbouring model
-  in `models/item/class_grant.json`.
+
+Generated items are built by `items/InsigniaFactory`, which the creative tab (`TabRegistry`) and the
+loot function use. To give them in survival, use the loot function `pmmo_classes:set_insignia` on a
+`pmmo_classes:class_grant` entry, in any loot table or NeoForge loot modifier:
+
+```json
+{ "function": "pmmo_classes:set_insignia", "class": "pmmo_classes:wizard", "level": 2 }
+{ "function": "pmmo_classes:set_insignia", "subclasses_of": "pmmo_classes:wizard" }
+{ "function": "pmmo_classes:set_insignia", "group": "pmmo_classes:mage", "level": 1 }
+```
+
+Exactly one of `class`, `subclasses_of` or `group` is allowed. If the datapacks define no such item,
+nothing drops and a warning is logged. Recipes cannot run loot functions, so a recipe result still
+has to spell out the `pmmo_skill_books:skill_grant_data` component by hand.
 
 The original 13 classes, 39 subclasses and 78 ascended classes ship as a built-in datapack at
 `src/main/resources/packs/default_classes/`, added in `PMMOClasses.addDefaultClassesPack`. It is enabled by
-default and can be disabled like any datapack.
+default and can be disabled like any datapack. Its four groups (warrior, priest, mage, expert) share
+one iron/gold/emerald/diamond ladder for levels 1-4. Each class has its own color and gets 4
+insignias plus a subclass insignia; each group also gets 4 combo insignias in its own color that
+offer every class in the group, as the mod had before datapacks. That is 81 items in all.
 
 `ModEvents.onServerAboutToStart` logs a warning per problem found by
 `ClassDatapackValidator.findProblems`:
-unknown group, unknown parent, bad or duplicate ascended pair, duplicate skill name, and insignia
-colour/rank/texture values Skill Books does not know or has no texture for.
+unknown group, unknown parent, bad or duplicate ascended pair, duplicate skill name, a level listed
+twice in one ladder, and colors, ranks or texture types Skill Books does not know.
 
 ## Class model (`data/`)
 
@@ -109,8 +142,9 @@ and compare relationships by id (`subClass.parent().equals(primary.id())`).
 `PlayerClassProfile` is the centre of the mod. It is a snapshot built from the PMMO xp map and the
 player's registry access (works on both sides) and holds every rule:
 
-- `canAddClassSkill(skill, level)` → `AddClassSkillResult(success, message)`. Validation before a
-  grant. `level` is the level the skill would end up at.
+- `canAddClassSkill(skill, level)` → `AddClassSkillResult` (`allowed()` or `refused(key, args)`
+  with the message for the player). `level` is the level the skill would end up at. Ascended classes
+  are always refused here; only `updateAscendedClass` grants them.
 - `removeExcessPrimaryClasses`, `removeInvalidSubClasses`, `updateAscendedClass`. Repair after the
   fact. These change PMMO data and re-read the snapshot themselves.
 - `getClassesLostWith(primarySkill)`. What giving up a primary class takes with it.
@@ -139,19 +173,19 @@ Ascended (`updateAscendedClass`):
 
 ## Flows
 
-**Using an insignia** (server): `ClassGrantItem.applyEffects` works out the level the class would
-end up at (`set` uses the value, `level` adds to the current level, `xp` is always refused), runs
-`canAddClassSkill`, and only calls `super.applyEffects` (Skill Books does the actual level change
-and item/xp consumption) on success. The result message goes to the action bar either way. An
-insignia that lists several skills opens Skill Books' choice screen and `applyEffects` receives the
-pick.
+**Using any grant item** (server): Skill Books runs the grant and fires the cancellable
+`SkillGrantEvent.Pre` first. `ModEvents.onSkillGrantPre` checks every grant of a class skill, from
+any Skill Books item: it works out the level the class would end up at (`set` uses the value, `level`
+adds to the current level, `xp` is always refused), runs `canAddClassSkill`, and on refusal cancels
+the event (Skill Books keeps the item and the player's experience levels) and shows the reason above
+the hotbar. On success Skill Books shows its own effect message. A multi-skill item opens Skill
+Books' scrolling choice screen first, and the check runs on the pick.
 
-**After a grant**: `ModEvents.onSkillGrantEvent` (`SkillGrantEvent.Post`) grants/removes the
+**After a grant**: `ModEvents.onSkillGrantPost` (`SkillGrantEvent.Post`) grants/removes the
 ascended class and resolves subclass conflicts. Class skills changed any other way (commands, PMMO
 xp) are not checked until the next login.
 
-**On login**: `ModEvents.onPlayerJoin` purges zero-level/zero-xp skills from the player's xp map
-(all skills, not just classes), then trims excess primaries (lowest level first), orphaned or
+**On login**: `ModEvents.onPlayerJoin` purges class skills at level 0 with no xp, then trims excess primaries (lowest level first), orphaned or
 duplicate subclasses, and re-evaluates the ascended class. This is what enforces config and
 datapack changes on existing players.
 
@@ -169,19 +203,21 @@ PMMO's clear-xp packet.
   server config, client setup (item property + keybind).
 - `config/ServerConfig` — `pmmo_classes-server.toml`; all values are `worldRestart`.
 - `data/` — the class records, `PlayerClassProfile` (rules), `ClassDatapackValidator`.
-- `items/ClassGrantItem` — the single registered item, `pmmo_classes:class_grant`. Every insignia
-  is this item with different data components, so loot tables, recipes and `/give` can make them
-  too.
-- `registry/` — `ItemRegistry`, `ClassRegistries` (datapack registry keys), and `TabRegistry`,
-  which generates the creative tab from the class registries.
+- `items/ClassGrantItem` — the single registered item, `pmmo_classes:class_grant`, a plain Skill
+  Books grant item. Every insignia is this item with different data components.
+- `items/InsigniaFactory` — builds insignias from the class registries.
+- `loot/SetInsigniaFunction` — the `pmmo_classes:set_insignia` loot function.
+- `registry/` — `ItemRegistry`, `ClassRegistries` (datapack registry keys), `LootFunctionRegistry`,
+  and `TabRegistry` (the creative tab, filled by `InsigniaFactory`).
 - `events/ModEvents` — the server-side handlers above.
 - `network/` — `SB_` = serverbound, `CB_` = clientbound. Clientbound handlers delegate to
   `client/network/ClientPayloadHandler` so the packet records never reference client classes.
-- `client/` — keybinding, client tick handler, client packet handling.
+- `client/` — keybinding, `ClientGameEvents` (opens the manage screen on key press), client packet handling.
 - `gui/` — hand-drawn screens (blits from `textures/gui/*.png`, manual hover/click handling) and
   their helper `GUIUtil`. Client only.
 - `utils/` — `ClassUtil` (skill ↔ class lookups, display names), `PMMOUtil`.
-- `gametest/ClassRulesGameTest` — the rule tests.
+- `gametest/ClassRulesGameTest` — tests for the rules, the grant check, generated insignias and the
+  loot function.
 
 Server-side code must not reference `gui/` or `net.minecraft.client`; the mod runs on dedicated
 servers.
@@ -201,7 +237,8 @@ servers.
 ```
 
 `runGameTestServer` starts a headless server, loads every datapack, and runs
-`ClassRulesGameTest` against the default classes and default config using fake players. It fails
+`ClassRulesGameTest` against the default classes and default config using fake players. The
+expected "found no item" warning in its log comes from the missing-level loot test. It fails
 the build if a test fails, and a "Registry loading errors" block in its output means a class file
 is invalid. It leaves `run/world` and `run/server.properties` behind; delete them afterwards. The
 screens and the creative tab have no tests and are checked in game.

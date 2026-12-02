@@ -1,14 +1,10 @@
 {
   "group": "pmmo_classes:expert",
+  "color": "black",
   "icon": "pmmo_classes:textures/classes/rogue.png",
   "level_icons": {
     "2": "pmmo_classes:textures/classes/rogue_2.png",
     "3": "pmmo_classes:textures/classes/rogue_3.png",
     "4": "pmmo_classes:textures/classes/rogue_4.png"
-  },
-  "subclass_insignia": {
-    "name": "pmmo_classes.insignia.plain.rogue",
-    "color": "black",
-    "experience_cost": 30
   }
 }
