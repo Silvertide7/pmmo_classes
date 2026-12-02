@@ -1,0 +1,189 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/PMMOClasses.java</file>
+  <line>33</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes</package>
+  <entry_point TYPE="class" FQNAME="net.silvertide.pmmo_classes.PMMOClasses" />
+  <language>JAVA</language>
+  <offset>13</offset>
+  <length>11</length>
+  <highlighted_element>PMMOClasses</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Class is not instantiated.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/PMMOClasses.java</file>
+  <line>40</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.PMMOClasses PMMOClasses(net.neoforged.bus.api.IEventBus modEventBus, net.neoforged.fml.ModContainer modContainer)" />
+  <language>JAVA</language>
+  <offset>11</offset>
+  <length>11</length>
+  <highlighted_element>PMMOClasses</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Constructor is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/PMMOClasses.java</file>
+  <line>69</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.PMMOClasses.ClientEvents void onClientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event)" />
+  <language>JAVA</language>
+  <offset>27</offset>
+  <length>13</length>
+  <highlighted_element>onClientSetup</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/PMMOClasses.java</file>
+  <line>76</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.PMMOClasses.ClientEvents void onRegisterItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event)" />
+  <language>JAVA</language>
+  <offset>27</offset>
+  <length>20</length>
+  <highlighted_element>onRegisterItemColors</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/PMMOClasses.java</file>
+  <line>84</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.PMMOClasses.ClientEvents void registerKeys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event)" />
+  <language>JAVA</language>
+  <offset>27</offset>
+  <length>12</length>
+  <highlighted_element>registerKeys</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/client/events/ClientGameEvents.java</file>
+  <line>17</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.client.events</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.client.events.ClientGameEvents void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Pre event)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>12</length>
+  <highlighted_element>onClientTick</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/events/ModEvents.java</file>
+  <line>28</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.events</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.events.ModEvents void onServerAboutToStart(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>20</length>
+  <highlighted_element>onServerAboutToStart</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/events/ModEvents.java</file>
+  <line>35</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.events</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.events.ModEvents void onPlayerJoin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>12</length>
+  <highlighted_element>onPlayerJoin</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/events/ModEvents.java</file>
+  <line>49</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.events</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.events.ModEvents void onSkillGrantPre(net.silvertide.pmmo_skill_books.events.SkillGrantEvent.Pre event)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>15</length>
+  <highlighted_element>onSkillGrantPre</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/events/ModEvents.java</file>
+  <line>70</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.events</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.events.ModEvents void onSkillGrantPost(net.silvertide.pmmo_skill_books.events.SkillGrantEvent.Post event)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>16</length>
+  <highlighted_element>onSkillGrantPost</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/network/Networking.java</file>
+  <line>16</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.network</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.network.Networking void registerMessages(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>16</length>
+  <highlighted_element>registerMessages</highlighted_element>
+  <problem_class id="" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+</problems>

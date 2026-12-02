@@ -1,0 +1,15 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gui/ManageClassesScreen.java</file>
+  <line>66</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gui</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gui.ManageClassesScreen void refreshClassCards()" />
+  <problem_class id="DataFlowIssue" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Nullability and data flow problems</problem_class>
+  <description>Argument &lt;code&gt;Minecraft.getInstance().player&lt;/code&gt; might be null</description>
+  <highlighted_element>Minecraft.getInstance().player</highlighted_element>
+  <language>JAVA</language>
+  <offset>51</offset>
+  <length>30</length>
+</problem>
+</problems>

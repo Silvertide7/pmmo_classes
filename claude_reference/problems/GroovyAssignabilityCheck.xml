@@ -1,0 +1,74 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/build.gradle</file>
+  <line>72</line>
+  <module>pmmo_classes</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/build.gradle" />
+  <problem_class id="GroovyAssignabilityCheck" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Incompatible type assignments</problem_class>
+  <description>Cannot infer argument types</description>
+  <highlighted_element>'neoforge.enabledGameTestNamespaces', project.mod_id</highlighted_element>
+  <language>Groovy</language>
+  <offset>27</offset>
+  <length>52</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/build.gradle</file>
+  <line>78</line>
+  <module>pmmo_classes</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/build.gradle" />
+  <problem_class id="GroovyAssignabilityCheck" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Incompatible type assignments</problem_class>
+  <description>Cannot infer argument types</description>
+  <highlighted_element>'neoforge.enabledGameTestNamespaces', project.mod_id</highlighted_element>
+  <language>Groovy</language>
+  <offset>27</offset>
+  <length>52</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/build.gradle</file>
+  <line>86</line>
+  <module>pmmo_classes</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/build.gradle" />
+  <problem_class id="GroovyAssignabilityCheck" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Incompatible type assignments</problem_class>
+  <description>Cannot infer argument types</description>
+  <highlighted_element>'neoforge.enabledGameTestNamespaces', project.mod_id</highlighted_element>
+  <language>Groovy</language>
+  <offset>27</offset>
+  <length>52</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/build.gradle</file>
+  <line>96</line>
+  <module>pmmo_classes</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/build.gradle" />
+  <problem_class id="GroovyAssignabilityCheck" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Incompatible type assignments</problem_class>
+  <description>Cannot infer argument types</description>
+  <highlighted_element>'--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '-...</highlighted_element>
+  <language>Groovy</language>
+  <offset>36</offset>
+  <length>157</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/build.gradle</file>
+  <line>121</line>
+  <module>pmmo_classes</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/build.gradle" />
+  <problem_class id="GroovyAssignabilityCheck" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Incompatible type assignments</problem_class>
+  <description>Cannot infer argument types</description>
+  <highlighted_element>sourceSets.main</highlighted_element>
+  <language>Groovy</language>
+  <offset>22</offset>
+  <length>15</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/build.gradle</file>
+  <line>198</line>
+  <module>pmmo_classes</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/build.gradle" />
+  <problem_class id="GroovyAssignabilityCheck" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Incompatible type assignments</problem_class>
+  <description>Cannot infer argument types</description>
+  <highlighted_element>components.java</highlighted_element>
+  <language>Groovy</language>
+  <offset>17</offset>
+  <length>15</length>
+</problem>
+</problems>

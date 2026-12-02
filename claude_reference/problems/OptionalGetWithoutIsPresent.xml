@@ -1,0 +1,28 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>244</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest net.silvertide.pmmo_skill_books.data.SkillGrantData grantDataOf(net.minecraft.gametest.framework.GameTestHelper helper, java.util.Optional&lt;net.minecraft.world.item.ItemStack&gt; item)" />
+  <problem_class id="OptionalGetWithoutIsPresent" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Optional.get() is called without isPresent() check</problem_class>
+  <description>&lt;code&gt;Optional.get()&lt;/code&gt; without 'isPresent()' check</description>
+  <highlighted_element>get</highlighted_element>
+  <language>JAVA</language>
+  <offset>68</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>246</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest net.silvertide.pmmo_skill_books.data.SkillGrantData grantDataOf(net.minecraft.gametest.framework.GameTestHelper helper, java.util.Optional&lt;net.minecraft.world.item.ItemStack&gt; item)" />
+  <problem_class id="OptionalGetWithoutIsPresent" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Optional.get() is called without isPresent() check</problem_class>
+  <description>&lt;code&gt;Optional.get()&lt;/code&gt; without 'isPresent()' check</description>
+  <highlighted_element>get</highlighted_element>
+  <language>JAVA</language>
+  <offset>25</offset>
+  <length>3</length>
+</problem>
+</problems>

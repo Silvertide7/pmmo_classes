@@ -1,0 +1,14 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/.idea/modules/pmmo_classes.test.iml</file>
+  <module>pmmo_classes.test</module>
+  <entry_point TYPE="module" FQNAME="pmmo_classes.test" />
+  <problem_class id="UnnecessaryModuleDependencyInspection" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Unnecessary module dependency</problem_class>
+  <hints>
+    <hint value="net.silvertide.pmmo_classes.pmmo_classes.main" />
+  </hints>
+  <description>Module 'pmmo_classes.test' sources do not depend on module 'net.silvertide.pmmo_classes.pmmo_classes.main' sources</description>
+  <highlighted_element />
+  <language />
+</problem>
+</problems>

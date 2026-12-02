@@ -52,8 +52,9 @@ Requires PMMO Skill Books 3.0.0 or newer. Clients and servers must both update.
 - PMMO and PMMO Skill Books are declared as required dependencies, so a missing one gives a clear error at startup.
 
 ### For pack makers (breaking)
-- Removed lang keys: `pmmo_classes.insignia.<rank>.<group>`, `pmmo_classes.insignia.plain.<class>`, the
+- Removed lang keys: the
   `primary_success`, `sub_success`, `ascended_success` and `only_one_ascended_class` messages, and the
   `pmmo_skill_books.screen.grant_skill.choose_skill` override. New insignia names use
   `pmmo_classes.insignia.<rank>`, `pmmo_classes.insignia.group.<rank>`, `pmmo_classes.insignia.level`,
-  `pmmo_classes.insignia.subclass` and `pmmo_classes.group.<group>`.
+  `pmmo_classes.insignia.subclass` and `pmmo_classes.group.<group>`. The old insignia name keys are kept so insignias
+  from earlier versions keep their names.

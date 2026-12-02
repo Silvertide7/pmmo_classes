@@ -1,0 +1,41 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>57</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction net.minecraft.world.item.ItemStack run(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.storage.loot.LootContext context)" />
+  <problem_class id="NullableProblems" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">@NotNull/@Nullable problems</problem_class>
+  <description>Not annotated method overrides method annotated with @MethodsReturnNonnullByDefault</description>
+  <highlighted_element>run</highlighted_element>
+  <language>JAVA</language>
+  <offset>24</offset>
+  <length>3</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>57</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction net.minecraft.world.item.ItemStack run(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.storage.loot.LootContext context)" />
+  <problem_class id="NullableProblems" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">@NotNull/@Nullable problems</problem_class>
+  <description>Not annotated parameter overrides @ParametersAreNonnullByDefault parameter</description>
+  <highlighted_element>stack</highlighted_element>
+  <language>JAVA</language>
+  <offset>38</offset>
+  <length>5</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>67</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction net.minecraft.world.level.storage.loot.functions.LootItemFunctionType&lt;net.silvertide.pmmo_classes.loot.SetInsigniaFunction&gt; getType()" />
+  <problem_class id="NullableProblems" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">@NotNull/@Nullable problems</problem_class>
+  <description>Not annotated method overrides method annotated with @MethodsReturnNonnullByDefault</description>
+  <highlighted_element>getType</highlighted_element>
+  <language>JAVA</language>
+  <offset>53</offset>
+  <length>7</length>
+</problem>
+</problems>

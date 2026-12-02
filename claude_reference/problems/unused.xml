@@ -1,0 +1,256 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>54</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void defaultDatapackHasNoProblems(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>28</length>
+  <highlighted_element>defaultDatapackHasNoProblems</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>62</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void primaryClassesGoUpOneLevelAtATime(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>33</length>
+  <highlighted_element>primaryClassesGoUpOneLevelAtATime</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>79</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void secondClassNeedsTheFirstAtLevelThreeAndThereIsNoThird(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>53</length>
+  <highlighted_element>secondClassNeedsTheFirstAtLevelThreeAndThereIsNoThird</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>94</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void subClassNeedsItsParentAndReplacesTheOldOne(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>42</length>
+  <highlighted_element>subClassNeedsItsParentAndReplacesTheOldOne</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>121</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void ascendedClassFollowsTheTwoPrimaryClasses(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>40</length>
+  <highlighted_element>ascendedClassFollowsTheTwoPrimaryClasses</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>145</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void excessPrimaryClassesAreRemovedLowestFirst(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>41</length>
+  <highlighted_element>excessPrimaryClassesAreRemovedLowestFirst</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>157</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void grantItemsMustFollowTheClassRules(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>33</length>
+  <highlighted_element>grantItemsMustFollowTheClassRules</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>173</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void classInsigniasAreBuiltFromTheGroupLadder(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>40</length>
+  <highlighted_element>classInsigniasAreBuiltFromTheGroupLadder</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>200</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void groupInsigniaOffersEveryClassInTheGroup(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>39</length>
+  <highlighted_element>groupInsigniaOffersEveryClassInTheGroup</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>210</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void subclassInsigniaOffersOnlyThatClassesSubclasses(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>47</length>
+  <highlighted_element>subclassInsigniaOffersOnlyThatClassesSubclasses</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>220</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest void setInsigniaLootFunctionBuildsTheItem(net.minecraft.gametest.framework.GameTestHelper helper)" />
+  <language>JAVA</language>
+  <offset>23</offset>
+  <length>36</length>
+  <highlighted_element>setInsigniaLootFunctionBuildsTheItem</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Method is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>47</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction SetInsigniaFunction(java.util.List&lt;net.minecraft.world.level.storage.loot.predicates.LootItemCondition&gt; conditions, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; classId, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; subclassesOfClassId, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; groupId, int level)" />
+  <language>JAVA</language>
+  <offset>12</offset>
+  <length>19</length>
+  <highlighted_element>SetInsigniaFunction</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>All constructor usages are not reachable from the entry points.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/network/client_packets/CB_ClassRemoved.java</file>
+  <line>20</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.network.client_packets</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.network.client_packets.CB_ClassRemoved void handle(net.silvertide.pmmo_classes.network.client_packets.CB_ClassRemoved packet, net.neoforged.neoforge.network.handling.IPayloadContext ctx)" />
+  <problem_class id="unused" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Unused declaration</problem_class>
+  <hints>
+    <hint value="packet" />
+  </hints>
+  <description>Parameter &lt;code&gt;packet&lt;/code&gt; is not used</description>
+  <highlighted_element>packet</highlighted_element>
+  <language>JAVA</language>
+  <offset>46</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/registry/TabRegistry.java</file>
+  <line>32</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.registry</package>
+  <entry_point TYPE="field" FQNAME="net.silvertide.pmmo_classes.registry.TabRegistry MOD_TAB" />
+  <language>JAVA</language>
+  <offset>73</offset>
+  <length>7</length>
+  <highlighted_element>MOD_TAB</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Field is never used.</description>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>50</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="class" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest" />
+  <language>JAVA</language>
+  <offset>13</offset>
+  <length>18</length>
+  <highlighted_element>ClassRulesGameTest</highlighted_element>
+  <problem_class id="unused" severity="WARNING" attribute_key="NOT_USED_ELEMENT_ATTRIBUTES">unused declaration</problem_class>
+  <hints>
+    <hint value="comment" />
+    <hint value="delete" />
+  </hints>
+  <description>Class is never used.</description>
+</problem>
+</problems>

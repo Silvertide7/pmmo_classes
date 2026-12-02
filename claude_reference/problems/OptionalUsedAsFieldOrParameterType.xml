@@ -1,0 +1,119 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/data/ClassDatapackValidator.java</file>
+  <line>71</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.data</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.data.ClassDatapackValidator void checkColor(java.lang.String label, java.util.Optional&lt;java.lang.String&gt; color, java.util.List&lt;java.lang.String&gt; problems)" />
+  <problem_class id="OptionalUsedAsFieldOrParameterType" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">'Optional' used as field or parameter type</problem_class>
+  <description>&lt;code&gt;Optional&lt;String&gt;&lt;/code&gt; used as type for parameter 'color'</description>
+  <highlighted_element>Optional&lt;String&gt;</highlighted_element>
+  <language>JAVA</language>
+  <offset>49</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/gametest/ClassRulesGameTest.java</file>
+  <line>242</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.gametest</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.gametest.ClassRulesGameTest net.silvertide.pmmo_skill_books.data.SkillGrantData grantDataOf(net.minecraft.gametest.framework.GameTestHelper helper, java.util.Optional&lt;net.minecraft.world.item.ItemStack&gt; item)" />
+  <problem_class id="OptionalUsedAsFieldOrParameterType" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">'Optional' used as field or parameter type</problem_class>
+  <description>&lt;code&gt;Optional&lt;ItemStack&gt;&lt;/code&gt; used as type for parameter 'item'</description>
+  <highlighted_element>Optional&lt;ItemStack&gt;</highlighted_element>
+  <language>JAVA</language>
+  <offset>69</offset>
+  <length>19</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/items/InsigniaFactory.java</file>
+  <line>104</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.items</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.items.InsigniaFactory net.minecraft.world.item.ItemStack createItem(net.silvertide.pmmo_classes.data.Insignia insignia, java.util.List&lt;java.lang.String&gt; skills, java.util.Optional&lt;java.lang.String&gt; classColor, java.lang.String nameKey, net.minecraft.network.chat.Component subjectName)" />
+  <problem_class id="OptionalUsedAsFieldOrParameterType" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">'Optional' used as field or parameter type</problem_class>
+  <description>&lt;code&gt;Optional&lt;String&gt;&lt;/code&gt; used as type for parameter 'classColor'</description>
+  <highlighted_element>Optional&lt;String&gt;</highlighted_element>
+  <language>JAVA</language>
+  <offset>80</offset>
+  <length>16</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>42</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="field" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction classId" />
+  <problem_class id="OptionalUsedAsFieldOrParameterType" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">'Optional' used as field or parameter type</problem_class>
+  <description>&lt;code&gt;Optional&lt;ResourceLocation&gt;&lt;/code&gt; used as type for field 'classId'</description>
+  <highlighted_element>Optional&lt;ResourceLocation&gt;</highlighted_element>
+  <language>JAVA</language>
+  <offset>18</offset>
+  <length>26</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>43</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="field" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction subclassesOfClassId" />
+  <problem_class id="OptionalUsedAsFieldOrParameterType" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">'Optional' used as field or parameter type</problem_class>
+  <description>&lt;code&gt;Optional&lt;ResourceLocation&gt;&lt;/code&gt; used as type for field 'subclassesOfClassId'</description>
+  <highlighted_element>Optional&lt;ResourceLocation&gt;</highlighted_element>
+  <language>JAVA</language>
+  <offset>18</offset>
+  <length>26</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>44</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="field" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction groupId" />
+  <problem_class id="OptionalUsedAsFieldOrParameterType" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">'Optional' used as field or parameter type</problem_class>
+  <description>&lt;code&gt;Optional&lt;ResourceLocation&gt;&lt;/code&gt; used as type for field 'groupId'</description>
+  <highlighted_element>Optional&lt;ResourceLocation&gt;</highlighted_element>
+  <language>JAVA</language>
+  <offset>18</offset>
+  <length>26</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>47</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction SetInsigniaFunction(java.util.List&lt;net.minecraft.world.level.storage.loot.predicates.LootItemCondition&gt; conditions, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; classId, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; subclassesOfClassId, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; groupId, int level)" />
+  <problem_class id="OptionalUsedAsFieldOrParameterType" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">'Optional' used as field or parameter type</problem_class>
+  <description>&lt;code&gt;Optional&lt;ResourceLocation&gt;&lt;/code&gt; used as type for parameter 'classId'</description>
+  <highlighted_element>Optional&lt;ResourceLocation&gt;</highlighted_element>
+  <language>JAVA</language>
+  <offset>68</offset>
+  <length>26</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>48</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction SetInsigniaFunction(java.util.List&lt;net.minecraft.world.level.storage.loot.predicates.LootItemCondition&gt; conditions, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; classId, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; subclassesOfClassId, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; groupId, int level)" />
+  <problem_class id="OptionalUsedAsFieldOrParameterType" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">'Optional' used as field or parameter type</problem_class>
+  <description>&lt;code&gt;Optional&lt;ResourceLocation&gt;&lt;/code&gt; used as type for parameter 'subclassesOfClassId'</description>
+  <highlighted_element>Optional&lt;ResourceLocation&gt;</highlighted_element>
+  <language>JAVA</language>
+  <offset>32</offset>
+  <length>26</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/main/java/net/silvertide/pmmo_classes/loot/SetInsigniaFunction.java</file>
+  <line>48</line>
+  <module>net.silvertide.pmmo_classes.pmmo_classes.main</module>
+  <package>net.silvertide.pmmo_classes.loot</package>
+  <entry_point TYPE="method" FQNAME="net.silvertide.pmmo_classes.loot.SetInsigniaFunction SetInsigniaFunction(java.util.List&lt;net.minecraft.world.level.storage.loot.predicates.LootItemCondition&gt; conditions, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; classId, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; subclassesOfClassId, java.util.Optional&lt;net.minecraft.resources.ResourceLocation&gt; groupId, int level)" />
+  <problem_class id="OptionalUsedAsFieldOrParameterType" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">'Optional' used as field or parameter type</problem_class>
+  <description>&lt;code&gt;Optional&lt;ResourceLocation&gt;&lt;/code&gt; used as type for parameter 'groupId'</description>
+  <highlighted_element>Optional&lt;ResourceLocation&gt;</highlighted_element>
+  <language>JAVA</language>
+  <offset>80</offset>
+  <length>26</length>
+</problem>
+</problems>

@@ -30,7 +30,7 @@ left to PMMO's own datapack config keyed on the skill name. Nothing in this repo
   `SkillGrantItem`. The item data (`data.SkillGrantData`), the model property
   (`client.SkillGrantModelProperty`), the tinted item textures, the scrolling skill choice screen,
   the grant itself, and `SkillGrantEvent.Pre`/`Post` all come from there. Skill Books only registers
-  the model property and tint for its own item, so `PMMOClasses.ClientEvents` registers both for
+  the model property and tint for its own item, so `client/events/ClientModEvents` registers both for
   `class_grant`, and `models/item/class_grant.json` is a copy of its `skill_grant.json` (model
   overrides are not inherited from a parent model).
 
@@ -199,8 +199,8 @@ PMMO's clear-xp packet.
 
 ## Layout
 
-- `PMMOClasses` — mod entry; registers items, creative tab, class registries, the built-in pack,
-  server config, client setup (item property + keybind).
+- `PMMOClasses` — mod entry; registers items, creative tab, class registries, loot function, the
+  built-in pack and the server config.
 - `config/ServerConfig` — `pmmo_classes-server.toml`; all values are `worldRestart`.
 - `data/` — the class records, `PlayerClassProfile` (rules), `ClassDatapackValidator`.
 - `items/ClassGrantItem` — the single registered item, `pmmo_classes:class_grant`, a plain Skill
@@ -212,7 +212,8 @@ PMMO's clear-xp packet.
 - `events/ModEvents` — the server-side handlers above.
 - `network/` — `SB_` = serverbound, `CB_` = clientbound. Clientbound handlers delegate to
   `client/network/ClientPayloadHandler` so the packet records never reference client classes.
-- `client/` — keybinding, `ClientGameEvents` (opens the manage screen on key press), client packet handling.
+- `client/` — keybinding, `ClientModEvents` (item model property, item tint, keybinding
+  registration), `ClientGameEvents` (opens the manage screen on key press), client packet handling.
 - `gui/` — hand-drawn screens (blits from `textures/gui/*.png`, manual hover/click handling) and
   their helper `GUIUtil`. Client only.
 - `utils/` — `ClassUtil` (skill ↔ class lookups, display names), `PMMOUtil`.
@@ -254,3 +255,6 @@ is the dev game directory and is gitignored.
   for two cards. Both rely on `numClassesAllowed` being capped at 2.
 - The game test class and its `structure/empty.nbt` ship in the mod jar. They only register when
   game tests are enabled for the `pmmo_classes` namespace, as the dev run configs do.
+- Insignias given out by 1.0.1 and earlier carry the name keys `pmmo_classes.insignia.<rank>.<group>`
+  and `pmmo_classes.insignia.plain.<class>`. Nothing generates these any more, but the lang file keeps
+  them so those items still show their names.
