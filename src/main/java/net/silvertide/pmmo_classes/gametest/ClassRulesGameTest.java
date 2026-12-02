@@ -3,6 +3,7 @@ package net.silvertide.pmmo_classes.gametest;
 import com.mojang.authlib.GameProfile;
 import harmonised.pmmo.api.APIUtils;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -240,10 +241,8 @@ public class ClassRulesGameTest {
     }
 
     private static SkillGrantData grantDataOf(GameTestHelper helper, Optional<ItemStack> item) {
-        helper.assertTrue(item.isPresent(), "Expected an insignia to be built");
-        Optional<SkillGrantData> grantData = SkillGrantData.of(item.get());
-        helper.assertTrue(grantData.isPresent(), "Expected the insignia to carry PMMO Skill Books data");
-        return grantData.get();
+        ItemStack insignia = item.orElseThrow(() -> new GameTestAssertException("Expected an insignia to be built"));
+        return SkillGrantData.of(insignia).orElseThrow(() -> new GameTestAssertException("Expected the insignia to carry PMMO Skill Books data"));
     }
 
     // Parsed the way a loot table file is, so this also checks that the function type is registered.

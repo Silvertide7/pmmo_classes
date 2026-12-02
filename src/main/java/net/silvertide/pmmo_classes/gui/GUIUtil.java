@@ -38,12 +38,12 @@ public final class GUIUtil {
         guiGraphics.pose().popPose();
     }
 
-    /** Draws wrapped text with its first line centred on the position. */
+    /** Draws wrapped text with its first line centered on the position. */
     public static void drawScaledCenteredWordWrap(GuiGraphics guiGraphics, float textScale, Font font, Component text, int centerX, int centerY, int lineWidth, int color) {
         float firstLineWidth = Math.min(font.width(text) * textScale, lineWidth);
         float lineHeight = font.lineHeight * textScale;
 
-        // A third of the line height, not half, is what looks centred with Minecraft's font.
+        // A third of the line height, not half, is what looks centered with Minecraft's font.
         drawScaledWordWrap(guiGraphics, textScale, font, text, (int) (centerX - firstLineWidth / 2), (int) (centerY - lineHeight / 3), lineWidth, color);
     }
 }

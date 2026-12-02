@@ -19,7 +19,7 @@ This mod only adds two things on top of those skills:
 1. **Items** that grant class skills (insignias), generated from the datapacks and gated by class rules.
 2. **Restrictions** that keep a player's set of class skills valid, plus a screen to drop a class.
 
-What a class actually *does* (perks, requirements, bonuses, the skill's colour and max level) is
+What a class actually *does* (perks, requirements, bonuses, the skill's color and max level) is
 left to PMMO's own datapack config keyed on the skill name. Nothing in this repo defines that.
 
 ## Hard dependencies
@@ -116,7 +116,8 @@ has to spell out the `pmmo_skill_books:skill_grant_data` component by hand.
 
 The original 13 classes, 39 subclasses and 78 ascended classes ship as a built-in datapack at
 `src/main/resources/packs/default_classes/`, added in `PMMOClasses.addDefaultClassesPack`. It is enabled by
-default and can be disabled like any datapack. Its four groups (warrior, priest, mage, expert) share
+default in new and existing worlds and can be disabled like any datapack (pack id
+`mod/pmmo_classes:packs/default_classes`); once disabled it stays off for that world. Its four groups (warrior, priest, mage, expert) share
 one iron/gold/emerald/diamond ladder for levels 1-4. Each class has its own color and gets 4
 insignias plus a subclass insignia; each group also gets 4 combo insignias in its own color that
 offer every class in the group, as the mod had before datapacks. That is 81 items in all.
@@ -128,18 +129,18 @@ twice in one ladder, and colors, ranks or texture types Skill Books does not kno
 
 ## Class model (`data/`)
 
-| Type | Record | Registry | Notes |
-|---|---|---|---|
-| Group | `ClassGroup` | `group` | List of insignias. |
-| Primary | `PrimaryClassSkill` | `class` | Levels 1..`maxLevelAllowed`. |
-| Sub | `SubClassSkill` | `subclass` | Has a parent primary. Only ever level 1. |
-| Ascended | `AscendedClassSkill` | `ascended` | Two parents. Only ever level 1. Granted automatically, never by item. |
+| Type     | Record               | Registry   | Notes                                                                    |
+|----------|----------------------|------------|--------------------------------------------------------------------------|
+| Group    | `ClassGroup`         | `group`    | Insignia ladders for its classes, their subclasses and the whole group.  |
+| Primary  | `PrimaryClassSkill`  | `class`    | Levels 1..`maxLevelAllowed`.                                             |
+| Sub      | `SubClassSkill`      | `subclass` | Has a parent primary. Only ever level 1.                                 |
+| Ascended | `AscendedClassSkill` | `ascended` | Two parents. Only ever level 1. Granted automatically, never by item.    |
 
 The three class records pair the registry `id` with a nested `Definition` (what the JSON decodes
 to) and implement `IClassSkill` (`getSkillName()`, `getDisplayName()`). Compare them with `equals`,
 and compare relationships by id (`subClass.parent().equals(primary.id())`).
 
-`PlayerClassProfile` is the centre of the mod. It is a snapshot built from the PMMO xp map and the
+`PlayerClassProfile` is the center of the mod. It is a snapshot built from the PMMO xp map and the
 player's registry access (works on both sides) and holds every rule:
 
 - `canAddClassSkill(skill, level)` → `AddClassSkillResult` (`allowed()` or `refused(key, args)`
@@ -185,8 +186,8 @@ Books' scrolling choice screen first, and the check runs on the pick.
 ascended class and resolves subclass conflicts. Class skills changed any other way (commands, PMMO
 xp) are not checked until the next login.
 
-**On login**: `ModEvents.onPlayerJoin` purges class skills at level 0 with no xp, then trims excess primaries (lowest level first), orphaned or
-duplicate subclasses, and re-evaluates the ascended class. This is what enforces config and
+**On login**: `ModEvents.onPlayerJoin` purges class skills at level 0 with no xp, then trims excess
+primaries (lowest level first), orphaned or duplicate subclasses, and re-evaluates the ascended class. This is what enforces config and
 datapack changes on existing players.
 
 **Removing a class**: key `O` opens `ManageClassesScreen` → delete button →
@@ -241,11 +242,15 @@ servers.
 `ClassRulesGameTest` against the default classes and default config using fake players. The
 expected "found no item" warning in its log comes from the missing-level loot test. It fails
 the build if a test fails, and a "Registry loading errors" block in its output means a class file
-is invalid. It leaves `run/world` and `run/server.properties` behind; delete them afterwards. The
+is invalid. It leaves `run/world` and `run/server.properties` behind; delete them afterward. The
 screens and the creative tab have no tests and are checked in game.
 
-Version lives in `gradle.properties` as `mod_version` (`<mc>-<mod>`, e.g. `1.21.1-1.0.2`). `run/`
+Version lives in `gradle.properties` as `mod_version` (`<mc>-<mod>`, e.g. `1.21.1-2.0.0`). `run/`
 is the dev game directory and is gitignored.
+
+`CHANGELOG.md` entries are short and plain: one line per player-facing change, a closing "Bug fixes."
+line instead of listing small fixes, and a brief "For pack makers" list for datapack or lang changes.
+Internal refactors are left out.
 
 ## Known quirks
 
@@ -255,6 +260,9 @@ is the dev game directory and is gitignored.
   for two cards. Both rely on `numClassesAllowed` being capped at 2.
 - The game test class and its `structure/empty.nbt` ship in the mod jar. They only register when
   game tests are enabled for the `pmmo_classes` namespace, as the dev run configs do.
+- `PMMOUtil.deleteSkills` uses PMMO's internal `CP_SyncData_ClearXp` packet because PMMO has no
+  public way to delete a skill. A PMMO update could break it; check it when bumping
+  `project_mmo_version`.
 - Insignias given out by 1.0.1 and earlier carry the name keys `pmmo_classes.insignia.<rank>.<group>`
   and `pmmo_classes.insignia.plain.<class>`. Nothing generates these any more, but the lang file keeps
   them so those items still show their names.

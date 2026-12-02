@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * A specialisation of one primary class, such as evocation for wizard. It is only ever level 1,
+ * A specialization of one primary class, such as evocation for wizard. It is only ever level 1,
  * and a player holds at most one per primary class.
  */
 public record SubClassSkill(ResourceLocation id, Definition definition) implements IClassSkill {

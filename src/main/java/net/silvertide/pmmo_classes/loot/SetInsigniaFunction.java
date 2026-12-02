@@ -14,6 +14,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.silvertide.pmmo_classes.PMMOClasses;
 import net.silvertide.pmmo_classes.items.InsigniaFactory;
 import net.silvertide.pmmo_classes.registry.LootFunctionRegistry;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Optional;
@@ -54,7 +55,7 @@ public class SetInsigniaFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    protected ItemStack run(ItemStack stack, LootContext context) {
+    protected @NotNull ItemStack run(@NotNull ItemStack stack, @NotNull LootContext context) {
         Optional<ItemStack> insignia = createInsignia(context.getLevel().registryAccess());
         if (insignia.isEmpty()) {
             PMMOClasses.LOGGER.warn("Loot function pmmo_classes:set_insignia found no item for {}; nothing dropped.", describeTarget());
@@ -64,7 +65,7 @@ public class SetInsigniaFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType<SetInsigniaFunction> getType() {
+    public @NotNull LootItemFunctionType<SetInsigniaFunction> getType() {
         return LootFunctionRegistry.SET_INSIGNIA.get();
     }
 

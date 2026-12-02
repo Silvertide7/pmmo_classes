@@ -1,6 +1,7 @@
 package net.silvertide.pmmo_classes.client.events;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -16,10 +17,11 @@ public final class ClientGameEvents {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null) return;
+        LocalPlayer player = minecraft.player;
+        if (player == null) return;
 
         if (Keybindings.INSTANCE.openManageClassesKey.consumeClick()) {
-            minecraft.setScreen(new ManageClassesScreen());
+            minecraft.setScreen(new ManageClassesScreen(player));
         }
     }
 }

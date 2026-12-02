@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.silvertide.pmmo_classes.PMMOClasses;
@@ -52,18 +53,20 @@ public class ManageClassesScreen extends Screen {
     private static final int ASCENDED_BANNER_TEXTURE_Y = 27;
     private static final int ASCENDED_BANNER_EXTRA_SCREEN_HEIGHT = 20;
 
+    private final Player player;
     private boolean isCloseButtonPressed = false;
     private PlayerClassProfile classProfile;
     private List<ClassCard> classCards;
 
-    public ManageClassesScreen() {
+    public ManageClassesScreen(Player player) {
         super(Component.empty());
+        this.player = player;
         refreshClassCards();
     }
 
     /** Re-reads the player's classes. Called again once the server confirms a class was removed. */
     public void refreshClassCards() {
-        this.classProfile = new PlayerClassProfile(Minecraft.getInstance().player);
+        this.classProfile = new PlayerClassProfile(player);
         this.classCards = new ArrayList<>();
         this.classProfile.getPrimaryClasses().forEach((primaryClass, experience) -> {
             SubClassSkill subClass = this.classProfile.findSubClassOf(primaryClass).orElse(null);
