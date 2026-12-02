@@ -25,7 +25,10 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.silvertide.pmmo_classes.api.ClassEvent;
 import net.silvertide.pmmo_classes.items.InsigniaFactory;
 import net.silvertide.pmmo_classes.registry.ItemRegistry;
 import net.silvertide.pmmo_skill_books.data.ApplicationType;
@@ -35,7 +38,9 @@ import net.silvertide.pmmo_skill_books.data.SkillGrantData;
 import net.silvertide.pmmo_skill_books.data.TextureType;
 import net.silvertide.pmmo_skill_books.events.SkillGrantEvent;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -234,6 +239,99 @@ public class ClassRulesGameTest {
                 .isError();
         helper.assertTrue(twoTargetsRejected, "Naming two targets should be a datapack error");
         helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public static void cancellingClassEventsStopsGrants(GameTestHelper helper) {
+        ServerPlayer player = newPlayer(helper);
+
+        whileListening(ClassEvent.Gained.Pre.class, event -> event.setCanceled(event.getEntity() == player), () ->
+                helper.assertTrue(isGrantRefused(player, "wizard", ApplicationType.SET, 1), "A cancelled gain should refuse the grant"));
+        helper.assertFalse(isGrantRefused(player, "wizard", ApplicationType.SET, 1), "Without the listener the gain is allowed");
+
+        APIUtils.setLevel("wizard", player, 1);
+        whileListening(ClassEvent.Leveled.Pre.class, event -> event.setCanceled(event.getEntity() == player), () ->
+                helper.assertTrue(isGrantRefused(player, "wizard", ApplicationType.SET, 2), "A cancelled level up should refuse the grant"));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public static void classEventsReportGainsAndLevelUps(GameTestHelper helper) {
+        ServerPlayer player = newPlayer(helper);
+        List<String> postedEvents = new ArrayList<>();
+
+        whileListening(ClassEvent.Gained.Post.class, event -> postedEvents.add("gained " + event.getClassSkill().getSkillName() + " " + event.getLevel()), () ->
+                whileListening(ClassEvent.Leveled.Post.class, event -> postedEvents.add("leveled " + event.getClassSkill().getSkillName() + " " + event.getOldLevel() + "->" + event.getNewLevel()), () -> {
+                    APIUtils.setLevel("wizard", player, 1);
+                    NeoForge.EVENT_BUS.post(new SkillGrantEvent.Post(player, "wizard", ApplicationType.SET, 1));
+                    APIUtils.setLevel("wizard", player, 2);
+                    NeoForge.EVENT_BUS.post(new SkillGrantEvent.Post(player, "wizard", ApplicationType.SET, 2));
+                }));
+
+        helper.assertTrue(postedEvents.equals(List.of("gained wizard 1", "leveled wizard 1->2")), "Unexpected class events: " + postedEvents);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public static void newSubClassIsReportedAfterTheOldOneIsReplaced(GameTestHelper helper) {
+        ServerPlayer player = newPlayer(helper);
+        APIUtils.setLevel("wizard", player, 2);
+        APIUtils.setLevel("evocation", player, 1);
+        APIUtils.setLevel("necromancy", player, 1);
+        List<String> subClassesSeenByListener = new ArrayList<>();
+
+        whileListening(ClassEvent.Gained.Post.class, event -> new PlayerClassProfile(player).getSubClasses()
+                .forEach(subClass -> subClassesSeenByListener.add(subClass.getSkillName())), () ->
+                NeoForge.EVENT_BUS.post(new SkillGrantEvent.Post(player, "necromancy", ApplicationType.SET, 1)));
+
+        helper.assertTrue(subClassesSeenByListener.equals(List.of("necromancy")), "The gained event should see only the new subclass but saw " + subClassesSeenByListener);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public static void classRemovalCanBeCancelledAndIsReported(GameTestHelper helper) {
+        ServerPlayer player = newPlayer(helper);
+        APIUtils.setLevel("wizard", player, 3);
+        APIUtils.setLevel("evocation", player, 1);
+
+        whileListening(ClassEvent.Removed.Pre.class, event -> event.setCanceled(event.getClassSkill().getSkillName().equals("evocation")), () ->
+                helper.assertTrue(new PlayerClassProfile(player).giveUpPrimaryClass(player, "wizard").isEmpty(), "Cancelling one class keeps everything"));
+        assertHolds(helper, player, "evocation", "wizard");
+
+        List<String> removedClasses = new ArrayList<>();
+        whileListening(ClassEvent.Removed.Post.class, event -> removedClasses.add(event.getClassSkill().getSkillName() + " " + event.getLevel() + " " + event.getReason()), () ->
+                new PlayerClassProfile(player).giveUpPrimaryClass(player, "wizard"));
+        assertHolds(helper, player);
+        helper.assertTrue(removedClasses.equals(List.of("wizard 3 PLAYER_REMOVED", "evocation 1 PLAYER_REMOVED")), "Unexpected removals: " + removedClasses);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public static void ascendedClassCanBeStoppedAndIsReported(GameTestHelper helper) {
+        ServerPlayer player = newPlayer(helper);
+        APIUtils.setLevel("wizard", player, 4);
+        APIUtils.setLevel("sorcerer", player, 4);
+
+        whileListening(ClassEvent.Gained.Pre.class, event -> event.setCanceled(true), () ->
+                new PlayerClassProfile(player).updateAscendedClass(player));
+        assertHolds(helper, player, "sorcerer", "wizard");
+
+        List<String> gainedClasses = new ArrayList<>();
+        whileListening(ClassEvent.Gained.Post.class, event -> gainedClasses.add(event.getClassSkill().getSkillName()), () ->
+                new PlayerClassProfile(player).updateAscendedClass(player));
+        assertHolds(helper, player, "archmage", "sorcerer", "wizard");
+        helper.assertTrue(gainedClasses.equals(List.of("archmage")), "Expected one gained event for archmage but got " + gainedClasses);
+        helper.succeed();
+    }
+
+    // The listener only exists while the action runs, so it cannot affect other tests.
+    private static <T extends Event> void whileListening(Class<T> eventType, Consumer<T> listener, Runnable action) {
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, eventType, listener);
+        try {
+            action.run();
+        } finally {
+            NeoForge.EVENT_BUS.unregister(listener);
+        }
     }
 
     private static boolean isGrantRefused(ServerPlayer player, String skill, ApplicationType applicationType, long value) {

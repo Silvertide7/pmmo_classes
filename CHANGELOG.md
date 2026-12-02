@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (1.21.1 NeoForge)
+
+- New class gained, leveled and removed events (`ClassEvent`) so other mods can react to class changes or stop them.
+
+For mod developers:
+- Listen to `ClassEvent.Gained`, `ClassEvent.Leveled` and `ClassEvent.Removed` (`Pre` or `Post`) on `NeoForge.EVENT_BUS`.
+  Cancelling a `Pre` stops the change.
+
 ## 2.0.0 (1.21.1 NeoForge)
 
 Requires PMMO Skill Books 3.0.0+.

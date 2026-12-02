@@ -13,7 +13,6 @@ import net.silvertide.pmmo_classes.PMMOClasses;
 import net.silvertide.pmmo_classes.data.IClassSkill;
 import net.silvertide.pmmo_classes.data.PlayerClassProfile;
 import net.silvertide.pmmo_classes.network.client_packets.CB_ClassRemoved;
-import net.silvertide.pmmo_classes.utils.PMMOUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -32,11 +31,10 @@ public record SB_RemoveClassSkill(String skill) implements CustomPacketPayload {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer serverPlayer)) return;
 
-            // The profile only returns classes the player really holds, so a made-up skill name removes nothing.
-            List<IClassSkill> classesLost = new PlayerClassProfile(serverPlayer).getClassesLostWith(packet.skill());
+            // The profile only removes classes the player really holds, so a made-up skill name removes nothing.
+            List<IClassSkill> classesLost = new PlayerClassProfile(serverPlayer).giveUpPrimaryClass(serverPlayer, packet.skill());
             if (classesLost.isEmpty()) return;
 
-            PMMOUtil.deleteSkills(serverPlayer, classesLost.stream().map(IClassSkill::getSkillName).toList());
             PacketDistributor.sendToPlayer(serverPlayer, CB_ClassRemoved.INSTANCE);
 
             Component classNames = ComponentUtils.formatList(classesLost.stream().map(IClassSkill::getDisplayName).toList(), Component.literal(", "));

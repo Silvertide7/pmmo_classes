@@ -10,15 +10,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.LogicalSide;
+import net.neoforged.neoforge.common.NeoForge;
+import net.silvertide.pmmo_classes.api.ClassEvent;
 import net.silvertide.pmmo_classes.config.ServerConfig;
 import net.silvertide.pmmo_classes.utils.ClassUtil;
 import net.silvertide.pmmo_classes.utils.PMMOUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -117,6 +118,17 @@ public class PlayerClassProfile {
         return classesLost;
     }
 
+    /** The level the player holds the class at, or 0 if they do not hold it. Ascended classes are always level 1. */
+    public long getLevel(IClassSkill classSkill) {
+        if (classSkill instanceof PrimaryClassSkill primaryClass && primaryClasses.containsKey(primaryClass)) {
+            return levelOf(primaryClasses.get(primaryClass));
+        }
+        if (classSkill instanceof SubClassSkill subClass && subClasses.containsKey(subClass)) {
+            return levelOf(subClasses.get(subClass));
+        }
+        return classSkill.equals(ascendedClass) ? 1 : 0;
+    }
+
     public static long levelOf(Experience experience) {
         return experience.getLevel().getLevel();
     }
@@ -211,21 +223,33 @@ public class PlayerClassProfile {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Rules for keeping classes. These change the player's PMMO skills.
+    // Rules for keeping classes. These change the player's PMMO skills, and fire ClassEvent.Removed
+    // and ClassEvent.Gained so other mods can stop or follow each change.
     // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Gives up a primary class at the player's request, with everything that goes with it (see
+     * {@link #getClassesLostWith}). Returns the classes removed, or an empty list if the player does
+     * not hold the class or another mod cancelled the removal.
+     */
+    public List<IClassSkill> giveUpPrimaryClass(ServerPlayer serverPlayer, String primaryClassSkill) {
+        List<IClassSkill> classesLost = getClassesLostWith(primaryClassSkill);
+        boolean removed = removeClasses(serverPlayer, classesLost, ClassEvent.Removed.Reason.PLAYER_REMOVED);
+        return removed ? classesLost : List.of();
+    }
 
     /** Removes the lowest level primary classes until the player is within numClassesAllowed. */
     public void removeExcessPrimaryClasses(ServerPlayer serverPlayer) {
         int excessClassCount = primaryClasses.size() - ServerConfig.NUM_CLASSES_ALLOWED.get();
         if (excessClassCount <= 0) return;
 
-        List<String> lowestLevelClasses = primaryClasses.entrySet().stream()
+        List<IClassSkill> lowestLevelClasses = primaryClasses.entrySet().stream()
                 .sorted(Comparator.comparingLong(heldClass -> levelOf(heldClass.getValue())))
                 .limit(excessClassCount)
-                .map(heldClass -> heldClass.getKey().getSkillName())
+                .<IClassSkill>map(Map.Entry::getKey)
                 .toList();
 
-        removeSkills(serverPlayer, lowestLevelClasses);
+        removeClasses(serverPlayer, lowestLevelClasses, ClassEvent.Removed.Reason.RULES);
     }
 
     /**
@@ -239,19 +263,19 @@ public class PlayerClassProfile {
         Map<ResourceLocation, List<SubClassSkill>> subClassesByParent = subClasses.keySet().stream()
                 .collect(Collectors.groupingBy(SubClassSkill::parent, TreeMap::new, Collectors.toList()));
 
-        Set<String> subClassesToRemove = new LinkedHashSet<>();
+        List<IClassSkill> orphanedSubClasses = new ArrayList<>();
+        List<IClassSkill> replacedSubClasses = new ArrayList<>();
         subClassesByParent.forEach((parentId, siblings) -> {
             if (!heldPrimaryClassIds.contains(parentId)) {
-                siblings.forEach(orphan -> subClassesToRemove.add(orphan.getSkillName()));
+                orphanedSubClasses.addAll(siblings);
             } else if (siblings.size() > 1) {
                 SubClassSkill subClassToKeep = siblings.contains(subClassJustAdded) ? subClassJustAdded : siblings.getFirst();
-                siblings.stream()
-                        .filter(sibling -> !sibling.equals(subClassToKeep))
-                        .forEach(replaced -> subClassesToRemove.add(replaced.getSkillName()));
+                siblings.stream().filter(sibling -> !sibling.equals(subClassToKeep)).forEach(replacedSubClasses::add);
             }
         });
 
-        removeSkills(serverPlayer, subClassesToRemove);
+        removeClasses(serverPlayer, orphanedSubClasses, ClassEvent.Removed.Reason.RULES);
+        removeClasses(serverPlayer, replacedSubClasses, ClassEvent.Removed.Reason.REPLACED);
     }
 
     /**
@@ -265,13 +289,20 @@ public class PlayerClassProfile {
         if (nothingToChange) return;
 
         if (ascendedClass != null) {
-            PMMOUtil.deleteSkills(serverPlayer, List.of(ascendedClass.getSkillName()));
+            ClassEvent.Removed.Reason reason = earnedAscendedClass.isPresent() ? ClassEvent.Removed.Reason.REPLACED : ClassEvent.Removed.Reason.RULES;
+            boolean removed = removeClasses(serverPlayer, List.of(ascendedClass), reason);
+            if (!removed) return;
         }
-        earnedAscendedClass.ifPresent(newAscendedClass -> {
-            APIUtils.setLevel(newAscendedClass.getSkillName(), serverPlayer, 1);
-            serverPlayer.sendSystemMessage(Component.translatable("pmmo_classes.message.gained_ascended_class", newAscendedClass.getDisplayName()));
-        });
+        if (earnedAscendedClass.isEmpty()) return;
+
+        AscendedClassSkill newAscendedClass = earnedAscendedClass.get();
+        long ascendedLevel = 1;
+        if (NeoForge.EVENT_BUS.post(new ClassEvent.Gained.Pre(serverPlayer, newAscendedClass, ascendedLevel)).isCanceled()) return;
+
+        APIUtils.setLevel(newAscendedClass.getSkillName(), serverPlayer, (int) ascendedLevel);
         refresh(serverPlayer);
+        serverPlayer.sendSystemMessage(Component.translatable("pmmo_classes.message.gained_ascended_class", newAscendedClass.getDisplayName()));
+        NeoForge.EVENT_BUS.post(new ClassEvent.Gained.Post(serverPlayer, newAscendedClass, ascendedLevel));
     }
 
     private Optional<AscendedClassSkill> findEarnedAscendedClass() {
@@ -287,9 +318,26 @@ public class PlayerClassProfile {
         return ClassUtil.getAscendedClass(registries, qualifyingClasses.get(0), qualifyingClasses.get(1));
     }
 
-    private void removeSkills(ServerPlayer serverPlayer, Collection<String> skills) {
-        if (skills.isEmpty()) return;
-        PMMOUtil.deleteSkills(serverPlayer, List.copyOf(skills));
+    /**
+     * Removes the classes together, or none of them if another mod cancels any of their
+     * ClassEvent.Removed.Pre events. Returns whether they were removed.
+     */
+    private boolean removeClasses(ServerPlayer serverPlayer, List<IClassSkill> classesToRemove, ClassEvent.Removed.Reason reason) {
+        if (classesToRemove.isEmpty()) return true;
+
+        Map<IClassSkill, Long> levelsBeforeRemoval = new LinkedHashMap<>();
+        classesToRemove.forEach(classSkill -> levelsBeforeRemoval.put(classSkill, getLevel(classSkill)));
+
+        boolean anyCancelled = false;
+        for (Map.Entry<IClassSkill, Long> classToRemove : levelsBeforeRemoval.entrySet()) {
+            anyCancelled |= NeoForge.EVENT_BUS.post(new ClassEvent.Removed.Pre(serverPlayer, classToRemove.getKey(), classToRemove.getValue(), reason)).isCanceled();
+        }
+        if (anyCancelled) return false;
+
+        PMMOUtil.deleteSkills(serverPlayer, classesToRemove.stream().map(IClassSkill::getSkillName).toList());
         refresh(serverPlayer);
+        levelsBeforeRemoval.forEach((removedClass, level) ->
+                NeoForge.EVENT_BUS.post(new ClassEvent.Removed.Post(serverPlayer, removedClass, level, reason)));
+        return true;
     }
 }
