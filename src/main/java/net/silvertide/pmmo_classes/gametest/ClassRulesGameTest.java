@@ -277,6 +277,22 @@ public class ClassRulesGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
+    public static void newSubClassIsReportedAfterTheOldOneIsReplaced(GameTestHelper helper) {
+        ServerPlayer player = newPlayer(helper);
+        APIUtils.setLevel("wizard", player, 2);
+        APIUtils.setLevel("evocation", player, 1);
+        APIUtils.setLevel("necromancy", player, 1);
+        List<String> subClassesSeenByListener = new ArrayList<>();
+
+        whileListening(ClassEvent.Gained.Post.class, event -> new PlayerClassProfile(player).getSubClasses()
+                .forEach(subClass -> subClassesSeenByListener.add(subClass.getSkillName())), () ->
+                MinecraftForge.EVENT_BUS.post(new SkillGrantEvent.Post(player, "necromancy", ApplicationType.SET, 1)));
+
+        helper.assertTrue(subClassesSeenByListener.equals(List.of("necromancy")), "The gained event should see only the new subclass but saw " + subClassesSeenByListener);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
     public static void classRemovalCanBeCancelledAndIsReported(GameTestHelper helper) {
         ServerPlayer player = newPlayer(helper);
         APIUtils.setLevel("wizard", player, 3);

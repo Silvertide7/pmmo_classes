@@ -8,8 +8,11 @@ import net.silvertide.pmmo_skill_books.data.Rank;
 import net.silvertide.pmmo_skill_books.data.TextureType;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -81,14 +84,19 @@ public final class ClassDatapackValidator {
                 .filter(subClass -> !primaryClassIds.contains(subClass.parent()))
                 .forEach(subClass -> problems.add("Subclass " + subClass.id() + " has the unknown parent class " + subClass.parent() + "."));
 
-        Set<Set<ResourceLocation>> parentPairsSeen = new HashSet<>();
+        Map<Set<ResourceLocation>, List<ResourceLocation>> ascendedClassIdsByParents = new LinkedHashMap<>();
         ClassUtil.ascendedClasses(registries).forEach(ascendedClass -> {
             Set<ResourceLocation> parentPair = new HashSet<>(ascendedClass.parents());
             if (parentPair.size() != 2 || !primaryClassIds.containsAll(parentPair)) {
                 problems.add("Ascended class " + ascendedClass.id() + " needs two different known parent classes but has " + ascendedClass.parents() + ".");
-            } else if (!parentPairsSeen.add(parentPair)) {
-                problems.add("Ascended class " + ascendedClass.id() + " shares the parents " + ascendedClass.parents() + " with another ascended class; only one of them will be granted.");
+            } else {
+                ascendedClassIdsByParents.computeIfAbsent(parentPair, pair -> new ArrayList<>()).add(ascendedClass.id());
             }
+        });
+        ascendedClassIdsByParents.forEach((parentPair, ascendedClassIds) -> {
+            if (ascendedClassIds.size() < 2) return;
+            ascendedClassIds.sort(Comparator.naturalOrder());
+            problems.add("Ascended classes " + ascendedClassIds + " share the parents " + parentPair + "; only " + ascendedClassIds.get(ascendedClassIds.size() - 1) + " is granted, since the last id wins.");
         });
     }
 

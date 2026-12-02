@@ -14,6 +14,7 @@ import net.silvertide.pmmo_classes.data.SubClassSkill;
 import net.silvertide.pmmo_classes.registry.ClassRegistries;
 
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
@@ -64,9 +65,12 @@ public final class ClassUtil {
                 .or(() -> getAscendedClass(registries, skill));
     }
 
-    /** The ascended class earned by holding both of these primary classes, if a datapack defines one. */
+    /**
+     * The ascended class earned by holding both of these primary classes, if a datapack defines one. If several
+     * share the pair, the one with the last id wins.
+     */
     public static Optional<AscendedClassSkill> getAscendedClass(HolderLookup.Provider registries, PrimaryClassSkill first, PrimaryClassSkill second) {
-        return ascendedClasses(registries).filter(ascendedClass -> ascendedClass.isEarnedBy(first, second)).findFirst();
+        return ascendedClasses(registries).filter(ascendedClass -> ascendedClass.isEarnedBy(first, second)).max(Comparator.comparing(AscendedClassSkill::id));
     }
 
     /**

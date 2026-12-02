@@ -15,6 +15,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.silvertide.pmmo_classes.config.CommonConfig;
 import net.silvertide.pmmo_classes.config.ServerConfig;
 import net.silvertide.pmmo_classes.network.PacketHandler;
 import net.silvertide.pmmo_classes.registry.ClassRegistries;
@@ -43,6 +44,7 @@ public class PMMOClasses {
         modEventBus.addListener(PMMOClasses::addDefaultClassesPack);
         modEventBus.addListener(PMMOClasses::onCommonSetup);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC, String.format("%s-server.toml", MOD_ID));
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC, String.format("%s-common.toml", MOD_ID));
     }
 
     public static ResourceLocation id(String path) {
@@ -60,8 +62,13 @@ public class PMMOClasses {
         Path packRoot = ModList.get().getModFileById(MOD_ID).getFile().findResource(DEFAULT_CLASSES_PACK_PATH);
         boolean alwaysActive = false;
         boolean isBuiltIn = true;
+        // A pack source that is not added automatically leaves the pack off in new worlds, for modpacks that bring
+        // their own classes. The common config is loaded long before any world, so it can be read here.
+        PackSource packSource = CommonConfig.DEFAULT_CLASSES_IN_NEW_WORLDS.get()
+                ? PackSource.BUILT_IN
+                : PackSource.create(PackSource.BUILT_IN::decorate, false);
         Pack pack = Pack.readMetaAndCreate(DEFAULT_CLASSES_PACK_ID, Component.literal("PMMO Classes: Default Classes"), alwaysActive,
-                packId -> new PathPackResources(packId, packRoot, isBuiltIn), PackType.SERVER_DATA, Pack.Position.BOTTOM, PackSource.BUILT_IN);
+                packId -> new PathPackResources(packId, packRoot, isBuiltIn), PackType.SERVER_DATA, Pack.Position.BOTTOM, packSource);
         if (pack == null) {
             LOGGER.error("Could not read the built-in datapack at {}", DEFAULT_CLASSES_PACK_PATH);
             return;

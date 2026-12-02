@@ -93,17 +93,19 @@ public class ModEvents {
             long newLevel = classProfile.getLevel(grantedClass);
             // The rules only let a grant raise a class by exactly one level, from nothing for a new class.
             long oldLevel = newLevel - 1;
+
+            // A new subclass replaces the one the player held for the same primary class. That happens first, so
+            // listeners to the event below never see two subclasses of one class.
+            if (grantedClass instanceof SubClassSkill grantedSubClass) {
+                classProfile.removeInvalidSubClasses(serverPlayer, grantedSubClass);
+            }
+
             ClassEvent classEvent = oldLevel > 0
                     ? new ClassEvent.Leveled.Post(serverPlayer, grantedClass, oldLevel, newLevel)
                     : new ClassEvent.Gained.Post(serverPlayer, grantedClass, newLevel);
             MinecraftForge.EVENT_BUS.post(classEvent);
 
             classProfile.updateAscendedClass(serverPlayer);
-
-            // A new subclass replaces the one the player held for the same primary class.
-            if (grantedClass instanceof SubClassSkill grantedSubClass) {
-                classProfile.removeInvalidSubClasses(serverPlayer, grantedSubClass);
-            }
         });
     }
 

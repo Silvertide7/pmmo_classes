@@ -106,6 +106,12 @@ Notes:
 - `icon` and `level_icons` are full texture paths from any resource pack or mod. The manage screen
   draws the highest `level_icons` entry at or below the class level, else `icon`, else nothing. Any
   size works; it is scaled into a 21x21 slot.
+- A file at the same path in a higher-priority pack replaces the entry. A file holding only
+  `{ "forge:conditions": [ { "type": "forge:false" } ] }` removes it (Forge checks conditions on
+  datapack registry entries). Removing a primary class leaves its subclasses and ascended classes
+  without a parent; the validator warns and they can never be granted.
+- Two ascended classes with the same parents: the one with the last id wins
+  (`ClassUtil.getAscendedClass`), and the validator warns.
 - Only `group` is required on a class. Ascended classes are optional; a pair with no file simply
   earns nothing.
 - Textures and names (`pmmo.<skill>` lang keys) come from resource packs, not datapacks. A class
@@ -129,7 +135,11 @@ The original 13 classes, 39 subclasses and 78 ascended classes ship as a built-i
 `src/main/resources/packs/default_classes/`, added in `PMMOClasses.addDefaultClassesPack` (Forge 1.20.1
 has no helper for this, so it builds the `Pack` itself with `PathPackResources`; `pack_format` 15). It is enabled by
 default in new and existing worlds and can be disabled like any datapack (pack id
-`mod/pmmo_classes:packs/default_classes`); once disabled it stays off for that world. Its four groups (warrior, priest, mage, expert) share
+`mod/pmmo_classes:packs/default_classes`); once disabled it stays off for that world. With
+`defaultClassesInNewWorlds = false` (`config/CommonConfig`) the pack's source is not added
+automatically, so new worlds start without it. Unlike NeoForge, Forge 1.20.1 puts a newly found pack on
+top of the others, so in a new world the default classes outrank datapacks that came with it; to
+change or remove default classes there, move the pack down (or disable it, or turn the config off). Its four groups (warrior, priest, mage, expert) share
 one iron/gold/emerald/diamond ladder for levels 1-4. Each class has its own color and gets 4
 insignias plus a subclass insignia; each group also gets 4 combo insignias in its own color that
 offer every class in the group, as the mod had before datapacks. That is 81 items in all.
@@ -236,6 +246,8 @@ PMMO's clear-xp packet. Outside the login purge, only `PlayerClassProfile.remove
 - `PMMOClasses` — mod entry; registers items, creative tab, class registries, loot function, the
   built-in pack and the server config.
 - `config/ServerConfig` — `pmmo_classes-server.toml`; all values are `worldRestart`.
+- `config/CommonConfig` — `pmmo_classes-common.toml`, loaded at game start before any world:
+  `defaultClassesInNewWorlds`. Forge 1.20.1 has no startup config type, so it is a common config.
 - `data/` — the class records, `PlayerClassProfile` (rules), `ClassDatapackValidator`.
 - `items/ClassGrantItem` — the single registered item, `pmmo_classes:class_grant`, a plain Skill
   Books grant item. Every insignia is this item with different NBT.
@@ -262,9 +274,8 @@ servers.
 
 ## Build, run, test
 
-Gradle 8.1.1 on this branch needs Java 17 to run (Java 21 fails with "Unsupported class file major
-version 65"). From a terminal, set `JAVA_HOME` to a Java 17 JDK first, e.g.
-`JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home`.
+Gradle 8.8 runs on Java 21 and compiles with a Java 17 toolchain (found or downloaded by the
+foojay resolver in `settings.gradle`), like the other mods' 1.20.1 branches.
 
 Dev runs use a copy of PMMO with its `CampfireMixin` removed (`pmmoDevJar` in `build.gradle`),
 because that mixin crashes ForgeGradle's recompiled Minecraft. The release jar is unaffected; in dev,
@@ -291,8 +302,33 @@ plain `runServer` stops at the EULA check before Minecraft finishes booting, so 
 the game tests. The
 screens and the creative tab have no tests and are checked in game.
 
-Version lives in `gradle.properties` as `mod_version` (`<mc>-<mod>`, e.g. `1.20.1-2.0.0`). `run/`
+Version lives in `gradle.properties` as `mod_version` (just the mod version, e.g. `2.1.0`). `run/`
 is the dev game directory and is gitignored.
+
+## Releasing
+
+Publishing is done by GitHub releases, not by pushing. `.github/workflows/build.yml` only builds on
+every push and pull request. Publishing a release on GitHub runs `.github/workflows/publish.yml`,
+which calls `./gradlew publishMods` (modmuss50's mod-publish-plugin, configured in the `publishMods`
+block of `build.gradle`): it uploads the jar to CurseForge project `1201414` (`project-mmo-classes`)
+with Project MMO and PMMO Skill Books as required dependencies, and posts to Discord. The upload
+tasks depend on `reobfJar`, since ForgeGradle reobfuscates the jar in place after building it.
+
+1. Bump `mod_version` in `gradle.properties` and replace `CHANGELOG.md` with the new version's notes;
+   the whole file is the release notes on CurseForge and Discord, so it only ever holds the latest version.
+2. Commit and push.
+3. On GitHub, draft a release on a new tag (e.g. `1.20.1-2.1.0`) targeting the `1.20.1-Forge` branch and
+   publish it. The release runs the workflow files from that tag's commit.
+
+`Actions → Publish → Run workflow` on the `1.20.1-Forge` branch with `dry_run` checked builds and validates
+without uploading, and posts to the test Discord webhook if one is set. Unchecked, it publishes for real,
+which is also the fallback if GitHub drops the release event. The repo needs the secrets `CF_TOKEN` and
+`DISCORD_WEBHOOK_URL` (`DISCORD_WEBHOOK_TEST_URL` optional). Locally,
+`PUBLISH_DRY_RUN=true DISCORD_WEBHOOK_URL=https://example.invalid ./gradlew publishCurseforge` shows
+what would be uploaded without sending anything.
+
+`publishMods` prefixes `minecraft_version` for the CurseForge version and display name, like the
+other mods: `1.20.1-2.1.0` and `pmmo_classes-1.20.1-2.1.0`.
 
 `CHANGELOG.md` entries are short and plain: one line per player-facing change, a closing "Bug fixes."
 line instead of listing small fixes, and a brief "For pack makers" list for datapack or lang changes.
